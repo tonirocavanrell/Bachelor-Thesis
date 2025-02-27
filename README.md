@@ -1,6 +1,6 @@
 # ML-AssetSelection
 
-A brief description of your project, highlighting that it contains both backend and frontend components.
+ML-AssetSelection is a full-stack application that simplifies the discovery and management of Machine Learning repositories for specific software engineering tasks. Its robust Spring Boot backend processes and serves repository data, while the integrated frontend delivers a user-friendly interface for browsing and interacting with repositories. Containerized using Docker Compose, ML-AssetSelection ensures consistency across development and production environments.
 
 ## Overview
 
