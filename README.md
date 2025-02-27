@@ -28,8 +28,7 @@ Before you begin, ensure you have the following installed:
 
 ### Clone the Repository
 
-Clone this repository to your local machine:
+Clone this repository to your local machine, enter to the root project directory and run:
 
 ```bash
-git clone https://github.com/yourusername/your-repo.git
-cd your-repo
+docker compose up -d --build
