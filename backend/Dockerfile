@@ -1,23 +1,18 @@
-# Use OpenJDK base image
-FROM openjdk:17-jdk-slim
+# Use a Python base image
+FROM python:3.9-slim
 
-# Install Python (needed for Hugging Face API)
-RUN apt-get update && apt-get install -y python3 python3-pip
-
-# Set working directory inside the container
+# Create and switch to the /app directory
 WORKDIR /app
 
-# Copy build artifact from target folder (Assuming your JAR is built there)
-COPY target/iarepofinder-0.0.1-SNAPSHOT.jar backend.jar
+# Copy requirement files and install
+COPY requirements.txt /app/
+RUN pip install --upgrade pip && pip install -r requirements.txt
 
-# Copy Hugging Face scripts
-COPY scripts/ /app/scripts/
+# Copy your FastAPI code
+COPY . /app
 
-# Install Python dependencies
-RUN pip3 install huggingface_hub psycopg2-binary
+# Expose port 80 (the port FastAPI will run on inside the container)
+EXPOSE 80
 
-# Expose application port
-EXPOSE 8080
-
-# Run Hugging Face script first, then start the backend
-ENTRYPOINT ["sh", "-c", "python3 scripts/fetch_hf_data.py && java -jar backend.jar"]
+# Run FastAPI via Uvicorn
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "80"]

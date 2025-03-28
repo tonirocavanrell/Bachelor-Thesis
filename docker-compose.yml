@@ -4,14 +4,9 @@ services:
     build:
       context: ./backend
     ports:
-      - "5000:5000"
-    depends_on:
-      - db
+      - "8000:80"
     environment:
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/dbrepofinder
-      - SPRING_DATASOURCE_USERNAME=dbrepofinder
-      - SPRING_DATASOURCE_PASSWORD=dbrepofinder
-      - SPRING_JPA_DATABASE_PLATFORM=org.hibernate.dialect.PostgreSQLDialect
+      - ENV=development
 
   frontend:
     image: frontend-image:latest
