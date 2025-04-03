@@ -1,4 +1,4 @@
-fastapi
+fastapi[all]==0.103.1
 uvicorn
 requests
 SQLAlchemy[asyncio]==2.0.17
@@ -7,3 +7,5 @@ sqlmodel==0.0.23
 requests
 pydantic_settings
 pymysql
+python-dateutil
+aiomysql==0.2.0

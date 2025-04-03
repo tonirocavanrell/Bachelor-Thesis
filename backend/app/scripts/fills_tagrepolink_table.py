@@ -1,0 +1,93 @@
+import ast
+import csv
+from sqlmodel import Session, SQLModel, select
+from backend.app.db import engine
+from backend.app.models.repository import Repository, RepositoryTagLink, RepositoryTaskLink, Tag, Task
+
+
+def parse_tag(raw_tag: str) -> str:
+    """
+    If raw_tag looks like 'category:value', split it.
+    Otherwise, default category_name = 'other' (or something appropriate).
+    """
+    if ":" in raw_tag:
+        category_name, tag_value = raw_tag.split(":", 1)
+        # Trim whitespace, if needed
+        tag_value = tag_value
+    else:
+        return raw_tag
+    return tag_value
+
+def process_repository_tags(csv_file_path: str, type: str):
+    """
+    Reads a CSV file containing repository data with a "tags" column.
+    For each repository, the script parses the tag strings, looks up the Tag records,
+    and inserts rows into the RepositoryTagLink table if the link doesn't already exist.
+    """
+    with Session(engine) as session:
+        with open(csv_file_path, newline="", encoding="utf-8") as csvfile:
+            reader = csv.DictReader(csvfile)
+            for row in reader:
+                if type == 'dataset':
+                    repo_id = row["dataset_id"]
+                if type == 'model':
+                    repo_id = row['model_id']
+                
+                repo_stmt = select(Repository).where(Repository.external_id == repo_id)
+                repository = session.exec(repo_stmt).first()
+                if not repository:
+                    print(f"Repository {repo_id} not found. Skipping row.")
+                    continue
+                
+                tags_str = row["tags"]
+                if tags_str.strip() == "":
+                    print(f"No tags found for repository {repo_id}. Skipping row.")
+                    continue
+                
+                tags_list = ast.literal_eval(tags_str)
+                tags_list = [t.strip().strip("'").strip('"') for t in tags_str.split(",") if t.strip()]
+                
+                for raw_tag in tags_list:
+                    # Expecting the tag to be in the format "category:value".
+                    
+                    tag_id = parse_tag(raw_tag)
+                    
+                    # Look up the corresponding Tag record.
+                    tag_stmt = select(Tag).where(
+                        Tag.tag_type == type,
+                        Tag.value == tag_id
+                    )
+                    tag_obj = session.exec(tag_stmt).first()
+                    if not tag_obj:
+                        print(f"Tag '{raw_tag}' not found in the database. Skipping it.")
+                        continue
+                    
+                    # Check if the link already exists to avoid duplicates.
+                    link_stmt = select(RepositoryTagLink).where(
+                        RepositoryTagLink.repository_id == repository.repository_id,
+                        RepositoryTagLink.tag_id == tag_obj.id
+                    )
+                    existing_link = session.exec(link_stmt).first()
+                    if not existing_link:
+                        # Create and add the link between the repository and the tag.
+                        link = RepositoryTagLink(
+                            repository_id=repository.repository_id,
+                            tag_id=tag_obj.id
+                        )
+                        session.add(link)
+                # Commit the changes after processing each repository row.
+                session.commit()
+        
+def main():
+    # Create tables if they do not exist.
+    SQLModel.metadata.create_all(engine)
+    
+    csv_path_dataset = "C:/1. Universitat/TFG/PTMs&D4SE-replication_package/PTMs&D4SE-replication_package/data/Preprocessed/ds_with_tasks_preprocessed_mapped_HF_merged_LLM.csv"
+    csv_path_model = "C:/1. Universitat/TFG/PTMs&D4SE-replication_package/PTMs&D4SE-replication_package/data/Preprocessed/mdls_with_tasks_preprocessed_mapped_HF_merged_LLM.csv"
+    
+    process_repository_tags(csv_path_dataset, 'dataset')
+    process_repository_tags(csv_path_model, 'model')
+    
+
+if __name__ == "__main__":
+    main()
