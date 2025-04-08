@@ -1,8 +1,16 @@
+import asyncio
+import os
+import sys
 import requests
 import json
+
+script_dir = os.path.dirname(os.path.abspath(__file__))
+backend_root = os.path.abspath(os.path.join(script_dir, "../.."))
+sys.path.append(backend_root)
+
 from sqlmodel import Session, SQLModel, create_engine, select
-from backend.app.models.repository import Tag
-from backend.app.db import engine
+from app.models.repository import Tag
+from app.db import db
 
 def fetch_tags(endpoint_url):
     """
@@ -28,7 +36,7 @@ def parse_tag(raw_tag: str) -> str:
         return raw_tag
     return tag_value    
 
-def process_tags(data: dict, session: Session, tag_type: str):
+async def process_tags(data: dict, tag_type: str):
     """
     Given a dictionary of {category: [tag_value]},
     insert the Tag tables.
@@ -42,16 +50,15 @@ def process_tags(data: dict, session: Session, tag_type: str):
                 Tag.value == tag_id,
                 Tag.tag_type == tag_type
             )
-            exists = session.exec(statement).first()
+            result = await db.session.execute(statement)
+            exists = result.first()
             if not exists:
                 new_tag = Tag(category_name=category_name, value=tag_id, tag_type=tag_type, label=tag_label)
-                session.add(new_tag)
-        session.commit()
+                db.session.add(new_tag)
+        await db.session.commit()
         
 def main():
-    # Create tables if they do not exist.
-    SQLModel.metadata.create_all(engine)
-    
+    # Create tables if they do not exist.    
     # Define the endpoint for model tags.
     endpoints = [
         {
@@ -64,11 +71,11 @@ def main():
         }
     ]
     for endpoint in endpoints:
+        db.init()
         print(f"Fetching tags for {endpoint['tag_type']}...")
         tags_data = fetch_tags(endpoint["url"])
         if tags_data:
-            with Session(engine) as session:
-                process_tags(tags_data, session, endpoint["tag_type"])
+            asyncio.run(process_tags(tags_data, endpoint["tag_type"]))
             print(f"{endpoint['tag_type'].capitalize()} tags have been successfully fetched and stored.")
         else:
             print(f"No tag data was retrieved for {endpoint['tag_type']}.")

@@ -5,10 +5,10 @@ from sqlmodel import Session, select
 from fastapi import APIRouter, Query, status
 from sqlalchemy.orm import aliased
 
-from backend.app.config import Settings, get_settings
-from backend.app.models.repository import Dataset, DatasetResponse, Model, ModelResponse, Repository
+from app.config import Settings, get_settings
+from app.models.repository import Dataset, DatasetResponse, Model, ModelResponse, Repository
 
-from backend.app.db import db
+from app.db import db
 
 
 log = logging.getLogger('uvicorn')

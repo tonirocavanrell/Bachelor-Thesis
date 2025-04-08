@@ -1,9 +1,9 @@
 from sqlmodel import SQLModel, create_engine, Session
 from sqlalchemy import text
 
-from backend.app.db import db
+from app.db import db
 
-from backend.app.config import Settings, get_settings
+from app.config import Settings, get_settings
 
 def migrate_tag_category_to_name():
     

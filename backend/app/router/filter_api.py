@@ -4,14 +4,14 @@
 import logging
 from typing import List, Optional
 from sqlalchemy import asc, func
-from sqlmodel import Session, select
+from sqlmodel import select
 from fastapi import APIRouter, Query, status
 from sqlalchemy.orm import aliased
 
-from backend.app.config import Settings, get_settings
-from backend.app.models.repository import Dataset, DatasetResponse, Model, ModelResponse, Repository, RepositoryTagLink, RepositoryTaskLink, Tag, Task
+from app.config import Settings, get_settings
+from app.models.repository import Dataset, DatasetResponse, Model, ModelResponse, Repository, RepositoryTagLink, RepositoryTaskLink, Tag, Task
 
-from backend.app.db import db
+from app.db import db
 
 
 log = logging.getLogger('uvicorn')
@@ -37,14 +37,19 @@ async def search_models(
     repo_tag_link_alias_3 = aliased(RepositoryTagLink)
     repo_tag_link_alias_4 = aliased(RepositoryTagLink)
     
-    # ALIAS TAG
+    # ALIAS REPOTASKLINK
+    repo_task_link_alias_1 = aliased(RepositoryTaskLink)
     
+    # ALIAS TAG
     tag_alias_1 = aliased(Tag)
     tag_alias_2 = aliased(Tag)
     tag_alias_3 = aliased(Tag)
     tag_alias_4 = aliased(Tag)
     
-    query = select(Dataset).join(Repository).where(Repository.repository_type == "dataset").distinct()
+    # ALIAS TASK
+    task_alias_1 = aliased(Task)
+    
+    query = select(Model).join(Repository).where(Repository.repository_type == "model").distinct()
     
     if region:
         query = (
@@ -88,11 +93,11 @@ async def search_models(
     # Filter by tasks
     if tasks:
         query = (
-            query.join(RepositoryTaskLink, RepositoryTaskLink.repository_id == Repository.repository_id)
-            .join(Task, Task.task_id == RepositoryTaskLink.task_id)
-            .where(Task.name.in_(library))
+            query.join(repo_task_link_alias_1, repo_task_link_alias_1.repository_id == Repository.repository_id)
+            .join(task_alias_1, task_alias_1.task_id == repo_task_link_alias_1.task_id)
+            .where(task_alias_1.name.in_(tasks))
             .group_by(Model.model_id)
-            .having(func.count(Task.task_id) == len(tasks))
+            .having(func.count(task_alias_1.task_id) == len(tasks))
         )
     
     query = (query.order_by(asc(Model.repository_id)))
@@ -128,7 +133,7 @@ async def search_models(
     tag_alias_3 = aliased(Tag)
     tag_alias_4 = aliased(Tag)
     
-    query = select(Model).join(Repository).where(Repository.repository_type == "model").distinct()
+    query = select(Dataset).join(Repository).where(Repository.repository_type == "dataset").distinct()
     
     if region:
         query = (

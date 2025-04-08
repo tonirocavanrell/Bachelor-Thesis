@@ -10,21 +10,21 @@ class Settings(BaseSettings):
     version: str = '0.1.0'
     
     # Database
-    db_user: str = os.getenv('DB_USER', 'mariadbetemp')
-    db_password: str = os.getenv('DB_PASSWORD', 'mariadbetemp')
+    db_user: str = os.getenv('POSTGRES_USER', 'mlasset')
+    db_password: str = os.getenv('POSTGRES_PASSWORD', 'mlasset')
     db_host: str = os.getenv('DB_HOST', 'localhost')
-    db_port: int = os.getenv('DB_PORT', '3306')
-    db_name: str = os.getenv('DB_NAME', 'mariadbtemp')
+    db_port: int = os.getenv('DB_PORT', '5432')
+    db_name: str = os.getenv('POSTGRES_DB', 'mlasset')
     
-    @property
-    def db_url(self) -> str:
-        return f"mariadb+aiomysql://{self.db_user}:{self.db_password}@localhost:{self.db_port}/{self.db_name}"
+    db_url: str = os.getenv('DATABASE_URL', f"postgresql+asyncpg://{db_user}:{db_password}@localhost:5432/{db_name}")
 
     
     # Table names
     tag_table: str = os.getenv('TAG_TABLE', 'tag')
-    tag_category_table: str = os.getenv('TAG_CATEGORY_TABLE', 'tag_category')
     repository_table: str = os.getenv('REPOSITORY_TABLE', 'repository')
+    repository_tag_link_table: str = os.getenv('REPOSITORY_TAG_TABLE', 'repository_tag_link')
+    repository_task_link_table: str = os.getenv('REPOSITORY_TASK_TABLE', 'repository_task_link')
+    task_table: str = os.getenv('TASK_TABLE', 'task')
     model_table: str = os.getenv('MODEL_TABLE', 'model')
     dataset_table: str = os.getenv('DATASET_TABLE', 'dataset')
     

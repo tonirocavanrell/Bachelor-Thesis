@@ -2,7 +2,7 @@ import logging
 from sqlmodel import SQLModel
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.orm import sessionmaker
-from backend.app.config import Settings, get_settings
+from app.config import Settings, get_settings
 
 log = logging.getLogger('uvicorn')
 

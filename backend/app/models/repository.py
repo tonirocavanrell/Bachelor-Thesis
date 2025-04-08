@@ -2,7 +2,7 @@ from datetime import datetime
 import enum
 
 from pydantic import BaseModel
-from backend.app.config import Settings, get_settings
+from app.config import Settings, get_settings
 from typing import Optional, List
 from sqlmodel import VARCHAR, SQLModel, Field, Relationship, DateTime, UniqueConstraint
 from sqlalchemy import Enum, Column
@@ -25,6 +25,8 @@ class RepositoryTypeEnum(enum.Enum):
 """
 
 class RepositoryTagLink(SQLModel, table=True):
+    __tablename__ = settings.repository_tag_link_table
+    
     repository_id: Optional[int] = Field(
         default=None, foreign_key="repository.repository_id", primary_key=True
     )
@@ -33,7 +35,7 @@ class RepositoryTagLink(SQLModel, table=True):
     )
     
 class Tag(SQLModel, table=True):
-    __tablename__ = "tag"
+    __tablename__ = settings.tag_table
     id: Optional[int] = Field(default=None, primary_key=True)
     category_name: str = Field(max_length=255)
     value: str = Field(index=True, max_length=255)
@@ -50,12 +52,12 @@ class Tag(SQLModel, table=True):
     Many-to-many relationship is established through the RepositoryTaskLink table.
 """
 class RepositoryTaskLink(SQLModel, table=True):
-    __tablename__ = "repositorytasklink"
+    __tablename__ = settings.repository_task_link_table
     repository_id: int = Field(foreign_key="repository.repository_id", primary_key=True)
     task_id: int = Field(foreign_key="task.task_id", primary_key=True)
     
 class Task(SQLModel, table=True):
-    __tablename__ = "task"
+    __tablename__ = settings.task_table
     task_id: Optional[int] = Field(default=None, primary_key=True)
     name: str = Field(sa_column=Column("name", VARCHAR(255), unique=True))
     activity: str = Field(max_length=255)
@@ -103,7 +105,7 @@ class Model(SQLModel, table=True):
     """
     Model table to store information about models.
     """
-    __tablename__ = 'model'
+    __tablename__ = settings.model_table
     repository_id: int = Field(foreign_key="repository.repository_id", primary_key=True)
     model_id: str = Field(index=True, max_length=255)
     size: Optional[float] = Field(default=None)
@@ -112,16 +114,17 @@ class Model(SQLModel, table=True):
     
 class ModelResponse(BaseModel):
     model_id: str
-    size: float
+    size: Optional[float]
     repository_id: int
 
     class Config:
-        orm_mode = True
+        from_attributes = True
     
 class Dataset(SQLModel, table=True):
     """
     Dataset table to store information about datasets.
     """
+    __tablename__ = settings.dataset_table
     repository_id: int = Field(foreign_key="repository.repository_id", primary_key=True)
     dataset_id: str = Field(index=True, max_length=255)
     author: Optional[str] = Field(default=None, max_length=255)
@@ -130,8 +133,8 @@ class Dataset(SQLModel, table=True):
     
 class DatasetResponse(BaseModel):
     dataset_id: str
-    author: str
+    author: Optional[str]
     repository_id: int
 
     class Config:
-        orm_mode = True
+        from_attributes = True

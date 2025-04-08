@@ -1,10 +1,8 @@
 from fastapi import FastAPI
-from sqlmodel import SQLModel, create_engine
-from contextlib import asynccontextmanager
 
-from backend.app.config import Settings, get_settings
-from backend.app.db import db
-from backend.app.router import filter_api, search_api
+from app.config import Settings, get_settings
+from app.db import db
+from app.router import filter_api, search_api
 
 settings: Settings = get_settings()
 

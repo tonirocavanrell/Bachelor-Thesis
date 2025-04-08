@@ -8,6 +8,16 @@ env/
 # Ignore environment variable file
 .env
 
+# __pycache__ directories
+backend/__pycache__
+backend/app/__pycache__
+backend/app/models/__pycache__
+backend/app/router/__pycache__
+backend/app/scripts/__pycache__
+
 # Ignore miscellaneous files
 PATH.txt
 settings.txt
+
+# Ignore deployment docker compose
+docker-compose.yml
