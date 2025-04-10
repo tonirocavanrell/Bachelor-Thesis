@@ -16,7 +16,7 @@ RUN npm run build --prod
 
 # Use Nginx to serve the Angular app
 FROM nginx:latest
-COPY --from=build /app/dist/iarepofinder-frontend /usr/share/nginx/html
+COPY --from=build /app/dist/frontend /usr/share/nginx/html
 
 # Expose port 80
 EXPOSE 80

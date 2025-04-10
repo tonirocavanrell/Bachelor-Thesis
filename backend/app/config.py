@@ -9,14 +9,23 @@ class Settings(BaseSettings):
     SWAGGER_TITLE: str = 'ML-AssetetSelection API'
     version: str = '0.1.0'
     
-    # Database
-    db_user: str = os.getenv('POSTGRES_USER', 'mlasset')
-    db_password: str = os.getenv('POSTGRES_PASSWORD', 'mlasset')
-    db_host: str = os.getenv('DB_HOST', 'localhost')
-    db_port: int = os.getenv('DB_PORT', '5432')
-    db_name: str = os.getenv('POSTGRES_DB', 'mlasset')
-    
-    db_url: str = os.getenv('DATABASE_URL', f"postgresql+asyncpg://{db_user}:{db_password}@localhost:5432/{db_name}")
+    db_user: str
+    db_password: str
+    db_host: str
+    db_port: int
+    db_name: str
+    db_url: str
+
+    class Config:
+        env_file = ".env"
+        fields = {
+            "db_user": {"env": "POSTGRES_USER"},
+            "db_password": {"env": "POSTGRES_PASSWORD"},
+            "db_host": {"env": "DB_HOST"},
+            "db_port": {"env": "DB_PORT"},
+            "db_name": {"env": "POSTGRES_DB"},
+            "db_url": {"env": "DATABASE_URL"},
+        }
 
     
     # Table names

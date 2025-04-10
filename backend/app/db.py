@@ -17,6 +17,7 @@ class AsyncDatabaseSession:
         self.engine = None
                 
     def init(self):
+        print(f"Initializing database session... Using {settings.db_url}")
         self.engine = create_async_engine(settings.db_url, echo=False, future=True)
         self.session = sessionmaker(self.engine, expire_on_commit=False, class_=AsyncSession)()
         
