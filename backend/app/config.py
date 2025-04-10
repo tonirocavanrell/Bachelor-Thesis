@@ -38,8 +38,6 @@ class Settings(BaseSettings):
         db_name = values.get("db_name", "mlasset")
         return f"postgresql+asyncpg://{db_user}:{db_password}@{db_host}:{db_port}/{db_name}"
 
-    model_config = {"env_file": ".env", "env_file_encoding": "utf-8"}
-
     # Table names
     tag_table: str = os.getenv('TAG_TABLE', 'tag')
     repository_table: str = os.getenv('REPOSITORY_TABLE', 'repository')
