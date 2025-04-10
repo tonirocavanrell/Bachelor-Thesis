@@ -1,0 +1,117 @@
+<!-- Optional: top navigation bar -->
+<app-nav-bar></app-nav-bar>
+
+<div class="models-page-container">
+  <!-- Sidebar with Software Development categories -->
+  <aside class="sidebar">
+    <h2>Software Development</h2>
+    <ul>
+      <li>Software code</li>
+      <li>Program analysis</li>
+      <li>Software design</li>
+      <li>Software architecture</li>
+      <li>Software maintenance</li>
+      <li>Software testing</li>
+      <li>Software evolution</li>
+      <li>Software quality assurance</li>
+      <li>Software project management</li>
+      <li>Requirements engineering</li>
+      <li>Software management</li>
+      <!-- Add more categories as needed -->
+    </ul>
+  </aside>
+
+  <!-- Main content area -->
+  <section class="content">
+    <!-- Title row -->
+    <div class="section-header">
+      <h1>Models (10,524)</h1>
+      <!-- "Likes" or "Trending" filters can go here, etc. -->
+    </div>
+
+    <!-- Search & Filter panel -->
+    <div class="search-filter-bar">
+      <div class="row">
+        <!-- Date filters -->
+        <label for="dateFrom">Created Between</label>
+        <input id="dateFrom" type="date" [(ngModel)]="dateFrom" />
+        <span>/</span>
+        <input id="dateTo" type="date" [(ngModel)]="dateTo" />
+
+        <!-- License filter -->
+        <label for="licenseType">Type of license:</label>
+        <select id="licenseType" [(ngModel)]="licenseType">
+          <option value="">Any</option>
+          <option value="MIT">MIT</option>
+          <option value="GPL">GPL</option>
+          <option value="Apache">Apache</option>
+          <!-- Add more licenses as needed -->
+        </select>
+        
+        <!-- Language filter -->
+        <label for="language">Language:</label>
+        <select id="language" [(ngModel)]="language">
+          <option value="">All</option>
+          <option value="Python">Python</option>
+          <option value="JavaScript">JavaScript</option>
+          <option value="C++">C++</option>
+          <!-- Add more languages as needed -->
+        </select>
+      </div>
+      
+      <div class="row">
+        <!-- Commits filter -->
+        <label for="commitsRange">Number of commits:</label>
+        <input
+          id="commitsRange"
+          type="range"
+          min="0"
+          max="500"
+          [(ngModel)]="commitsRange"
+        />
+        <span>{{ commitsRange || 0 }}</span>
+
+        <!-- Lightweight checkbox example -->
+        <label for="lightweightCheckbox" class="lightweight-label">
+          <input id="lightweightCheckbox" type="checkbox" />
+          Lightweight
+        </label>
+        
+        <!-- Search by name input -->
+        <input
+          class="search-by-name"
+          type="text"
+          placeholder="Search repository by name"
+          [(ngModel)]="repositoryName"
+        />
+
+        <!-- Search button -->
+        <button class="search-button" (click)="onSearch()">Search</button>
+      </div>
+    </div>
+
+    <!-- Models list -->
+    <div class="models-list">
+      <div
+        class="model-item"
+        *ngFor="let model of models"
+      >
+        <div class="model-details">
+          <h3>{{ model.name }}</h3>
+          <p>Last Update: {{ model.lastUpdate }} • {{ model.commits }}</p>
+        </div>
+        <div class="model-score">
+          {{ model.score }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-bar">
+      <button (click)="prevPage()">« Prev</button>
+      <span>{{ currentPage }} / {{ totalPages }}</span>
+      <button (click)="nextPage()">Next »</button>
+    </div>
+  </section>
+</div>
+

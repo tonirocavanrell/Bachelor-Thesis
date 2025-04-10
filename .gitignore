@@ -7,6 +7,7 @@ env/
 
 # Ignore environment variable file
 .env
+.env.local
 
 # __pycache__ directories
 backend/__pycache__
