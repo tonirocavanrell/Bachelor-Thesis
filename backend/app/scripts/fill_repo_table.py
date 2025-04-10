@@ -17,6 +17,8 @@ async def process_repositories(csv_file_path: str, type: str):
     """
     Fill task table.
     """
+    print(csv_file_path)
+
     with open(csv_file_path, 'r', encoding='utf-8') as csvfile:
         reader = csv.DictReader(csvfile)
         for row in reader:
@@ -24,7 +26,7 @@ async def process_repositories(csv_file_path: str, type: str):
                 repo_id = row["dataset_id"]
             if type == "model":
                 repo_id = row["model_id"]
-            
+
             repo_stmt = select(Repository).where(
                 Repository.external_id == repo_id,
                 Repository.repository_type == type
@@ -53,19 +55,20 @@ async def process_repositories(csv_file_path: str, type: str):
                 )
                 db.session.add(new_task)
                 await db.session.commit()
-                
-        
+
+
 def main():
     # Create tables if they do not exist.
     db.init()
     # asyncio.run(db.create_all())
-    
-    csv_path_dataset = "C:/1. Universitat/TFG/PTMs&D4SE-replication_package/PTMs&D4SE-replication_package/data/Preprocessed/ds_with_tasks_preprocessed_mapped_HF_merged_LLM.csv"
-    csv_path_model = "C:/1. Universitat/TFG/PTMs&D4SE-replication_package/PTMs&D4SE-replication_package/data/Preprocessed/mdls_with_tasks_preprocessed_mapped_HF_merged_LLM.csv"
-    
-    # asyncio.run(process_repositories(csv_path_dataset, 'dataset'))
+
+    csv_path_dataset = "/home/antoni.roca.vanrell/CSVs_files/ds_with_tasks_preprocessed_mapped_HF_merged_LLM.csv"
+    csv_path_model = "/home/antoni.roca.vanrell/CSVs_files/mdls_with_tasks_preprocessed_mapped_HF_merged_LLM.csv"
+    db.init()
+    asyncio.run(process_repositories(csv_path_dataset, 'dataset'))
+    db.init()
     asyncio.run(process_repositories(csv_path_model, 'model'))
-    
+
 
 if __name__ == "__main__":
     main()
