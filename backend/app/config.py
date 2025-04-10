@@ -19,9 +19,10 @@ class Settings(BaseSettings):
     db_url: Optional[str] = Field(default=None, env="DATABASE_URL")
 
     @field_validator("db_url", mode="before")
-    def set_db_url(cls, v, values):
+    def set_db_url(cls, v, info):
         if v is not None:
             return v
+        values = info.data
         # assegurem que els altres valors s'han llegit
         db_user = values.get("db_user", "mlasset")
         db_password = values.get("db_password", "mlasset")
