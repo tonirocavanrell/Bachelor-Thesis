@@ -1,6 +1,7 @@
 import os
 import logging
 from  functools import lru_cache
+from typing import Optional
 from pydantic_settings import BaseSettings
 from pydantic import Field, field_validator
 
@@ -15,7 +16,7 @@ class Settings(BaseSettings):
     db_host: str = Field(default="localhost", env="DB_HOST")
     db_port: int = Field(default=5432, env="DB_PORT")
     db_name: str = Field(default="mlasset", env="POSTGRES_DB")
-    db_url: str | None = Field(default=None, env="DATABASE_URL")
+    db_url: Optional[str] = Field(default=None, env="DATABASE_URL")
 
     @field_validator("db_url", mode="before")
     def set_db_url(cls, v, values):
