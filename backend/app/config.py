@@ -3,11 +3,18 @@ import logging
 from  functools import lru_cache
 from typing import Optional
 from pydantic_settings import BaseSettings
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, ConfigDict
 
 log = logging.getLogger('uvicorn')
 
 class Settings(BaseSettings):
+    
+    model_config = ConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore"
+    )
+    
     SWAGGER_TITLE: str = 'ML-AssetetSelection API'
     version: str = '0.1.0'
 
