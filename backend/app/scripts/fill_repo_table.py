@@ -35,6 +35,7 @@ async def process_repositories(csv_file_path: str, type: str):
             repo = result.first()
             if not repo:
                 dt_str = row["created_at"]
+                dt_str = dt_str.replace("Z", "+00:00")
                 formatted_dt = datetime.fromisoformat(dt_str)
                 formatted_dt_naive = formatted_dt.replace(tzinfo=None)
                 downloads = int(row["downloads"])
@@ -59,7 +60,7 @@ async def process_repositories(csv_file_path: str, type: str):
 
 def main():
     # Create tables if they do not exist.
-    db.init()
+    # db.init()
     # asyncio.run(db.create_all())
 
     csv_path_dataset = "/app/csv-files/ds_with_tasks_preprocessed_mapped_HF_merged_LLM.csv"
