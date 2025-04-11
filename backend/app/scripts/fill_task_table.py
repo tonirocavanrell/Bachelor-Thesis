@@ -44,8 +44,8 @@ def main():
     # db.create_all()
 
     
-    csv_path_dataset = "C:/1. Universitat/TFG/PTMs&D4SE-replication_package/PTMs&D4SE-replication_package/data/Preprocessed/ds_with_tasks_preprocessed_mapped_HF_merged_LLM.csv"
-    csv_path_model = "C:/1. Universitat/TFG/PTMs&D4SE-replication_package/PTMs&D4SE-replication_package/data/Preprocessed/mdls_with_tasks_preprocessed_mapped_HF_merged_LLM.csv"
+    csv_path_dataset = "/app/csv-files/mdls_with_tasks_preprocessed_mapped_HF_merged_LLM.csv"
+    csv_path_model = "/app/csv-files/mdls_with_tasks_preprocessed_mapped_HF_merged_LLM.csv"
     
     db.init()
     asyncio.run(process_repository_tasks(csv_path_dataset))
