@@ -4,6 +4,7 @@ COPY package*.json ./
 RUN npm install
 COPY . .
 RUN npm run build --prod
+CMD ["ls", "-l", "/app/dist"]
 
 FROM nginx:alpine
 
