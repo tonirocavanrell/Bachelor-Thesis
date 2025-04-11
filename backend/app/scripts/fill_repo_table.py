@@ -3,6 +3,7 @@ import csv
 from datetime import datetime
 import os
 import sys
+from dateutil.parser import isoparse
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
 backend_root = os.path.abspath(os.path.join(script_dir, "../.."))
@@ -35,8 +36,7 @@ async def process_repositories(csv_file_path: str, type: str):
             repo = result.first()
             if not repo:
                 dt_str = row["created_at"]
-                dt_str = dt_str.replace("Z", "+00:00")
-                formatted_dt = datetime.fromisoformat(dt_str)
+                formatted_dt = isoparse(dt_str)
                 formatted_dt_naive = formatted_dt.replace(tzinfo=None)
                 downloads = int(row["downloads"])
                 likes = int(row["likes"])
