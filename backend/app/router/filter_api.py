@@ -3,7 +3,7 @@
 
 import logging
 from typing import List, Optional
-from sqlalchemy import asc, func
+from sqlalchemy import asc, distinct, exists, func
 from sqlmodel import select
 from fastapi import APIRouter, Query, status
 from sqlalchemy.orm import aliased
@@ -20,7 +20,7 @@ settings: Settings = get_settings()
 router = APIRouter(prefix="/filter", tags=["Filter"])
 
 @router.get("/models", status_code=status.HTTP_200_OK)
-async def search_models(
+async def filter_models(
     region: Optional[List[str]] = Query(None),
     license: Optional[List[str]] = Query(None),
     language: Optional[List[str]] = Query(None),
@@ -52,53 +52,101 @@ async def search_models(
     query = select(Model).join(Repository).where(Repository.repository_type == "model").distinct()
     
     if region:
-        query = (
-            query.join(repo_tag_link_alias_1, repo_tag_link_alias_1.repository_id == Repository.repository_id)
+        subq = (
+            select(1)
+            .select_from(repo_tag_link_alias_1)
             .join(tag_alias_1, tag_alias_1.id == repo_tag_link_alias_1.tag_id)
-            .where(tag_alias_1.category_name == "region", tag_alias_1.value.in_(region))
-            .group_by(Model)
-            .having(func.count(tag_alias_1.id) == len(region))
+            .where(
+                repo_tag_link_alias_1.repository_id == Repository.repository_id,
+                tag_alias_1.category_name == "region",
+                tag_alias_1.value.in_(region)
+            )
         )
+        query = query.where(exists(subq))
     
     # Filter by license
     if license:
-        query = (
-            query.join(repo_tag_link_alias_2, repo_tag_link_alias_2.repository_id == Repository.repository_id)
+        # query = (
+        #     query.join(repo_tag_link_alias_2, repo_tag_link_alias_2.repository_id == Repository.repository_id)
+        #     .join(tag_alias_2, tag_alias_2.id == repo_tag_link_alias_2.tag_id)
+        #     .where(tag_alias_2.category_name == "license", tag_alias_2.value.in_(license))
+        #     .group_by(Model)
+        #     .having(func.count(distinct(tag_alias_2.id)) == len(license))
+        # )
+        subq = (
+            select(1)
+            .select_from(repo_tag_link_alias_2)
             .join(tag_alias_2, tag_alias_2.id == repo_tag_link_alias_2.tag_id)
-            .where(tag_alias_2.category_name == "license", tag_alias_2.value.in_(license))
-            .group_by(Model)
-            .having(func.count(tag_alias_2.id) == len(license))
+            .where(
+                repo_tag_link_alias_2.repository_id == Repository.repository_id,
+                tag_alias_2.category_name == "license",
+                tag_alias_2.value.in_(license)
+            )
         )
+        query = query.where(exists(subq))
     
     # Filter by language
     if language:
-        query = (
-            query.join(repo_tag_link_alias_3, repo_tag_link_alias_3.repository_id == Repository.repository_id)
+        # query = (
+        #     query.join(repo_tag_link_alias_3, repo_tag_link_alias_3.repository_id == Repository.repository_id)
+        #     .join(tag_alias_3, tag_alias_3.id == repo_tag_link_alias_3.tag_id)
+        #     .where(tag_alias_3.category_name == "language", tag_alias_3.value.in_(language))
+        #     .group_by(Model)
+        #     .having(func.count(distinct(tag_alias_3.id)) == len(language))
+        # )
+        subq = (
+            select(1)
+            .select_from(repo_tag_link_alias_3)
             .join(tag_alias_3, tag_alias_3.id == repo_tag_link_alias_3.tag_id)
-            .where(tag_alias_3.category_name == "language", tag_alias_3.value.in_(language))
-            .group_by(Model)
-            .having(func.count(tag_alias_3.id) == len(language))
+            .where(
+                repo_tag_link_alias_3.repository_id == Repository.repository_id,
+                tag_alias_3.category_name == "language",
+                tag_alias_3.value.in_(language)
+            )
         )
+        query = query.where(exists(subq))
         
     # Filter by library
     if library:
-        query = (
-            query.join(repo_tag_link_alias_4, repo_tag_link_alias_4.repository_id == Repository.repository_id)
+        # query = (
+        #     query.join(repo_tag_link_alias_4, repo_tag_link_alias_4.repository_id == Repository.repository_id)
+        #     .join(tag_alias_4, tag_alias_4.id == repo_tag_link_alias_4.tag_id)
+        #     .where(tag_alias_4.category_name == "library", tag_alias_4.value.in_(library))
+        #     .group_by(Model)
+        #     .having(func.count(distinct(tag_alias_4.id)) == len(library))
+        # )
+        subq = (
+            select(1)
+            .select_from(repo_tag_link_alias_4)
             .join(tag_alias_4, tag_alias_4.id == repo_tag_link_alias_4.tag_id)
-            .where(tag_alias_4.category_name == "library", tag_alias_4.value.in_(library))
-            .group_by(Model)
-            .having(func.count(tag_alias_4.id) == len(library))
+            .where(
+                repo_tag_link_alias_4.repository_id == Repository.repository_id,
+                tag_alias_4.category_name == "library",
+                tag_alias_4.value.in_(library)
+            )
         )
+        query = query.where(exists(subq))
         
     # Filter by tasks
     if tasks:
-        query = (
-            query.join(repo_task_link_alias_1, repo_task_link_alias_1.repository_id == Repository.repository_id)
+        # query = (
+        #     query.join(repo_task_link_alias_1, repo_task_link_alias_1.repository_id == Repository.repository_id)
+        #     .join(task_alias_1, task_alias_1.task_id == repo_task_link_alias_1.task_id)
+        #     .where(task_alias_1.name.in_(tasks))
+        #     .group_by(Model)
+        #     .having(func.count(distinct(task_alias_1.task_id)) == len(tasks))
+        # )
+        
+        subq = (
+            select(1)
+            .select_from(repo_task_link_alias_1)
             .join(task_alias_1, task_alias_1.task_id == repo_task_link_alias_1.task_id)
-            .where(task_alias_1.name.in_(tasks))
-            .group_by(Model)
-            .having(func.count(task_alias_1.task_id) == len(tasks))
+            .where(
+                repo_task_link_alias_1.repository_id == Repository.repository_id,
+                task_alias_1.name.in_(tasks)
+            )
         )
+        query = query.where(exists(subq))
     
     query = (query.order_by(asc(Model.repository_id)))
     
@@ -109,7 +157,7 @@ async def search_models(
 
 
 @router.get("/datasets", status_code=status.HTTP_200_OK)
-async def search_models(
+async def filter_datasets(
     region: Optional[List[str]] = Query(None),
     license: Optional[List[str]] = Query(None),
     language: Optional[List[str]] = Query(None),
@@ -133,6 +181,7 @@ async def search_models(
     tag_alias_3 = aliased(Tag)
     tag_alias_4 = aliased(Tag)
     
+    # Base query for datasets
     query = select(Dataset).join(Repository).where(Repository.repository_type == "dataset").distinct()
     
     if region:
@@ -141,7 +190,7 @@ async def search_models(
             .join(tag_alias_1, tag_alias_1.id == repo_tag_link_alias_1.tag_id)
             .where(tag_alias_1.category_name == "region", tag_alias_1.value.in_(region))
             .group_by(Dataset)
-            .having(func.count(tag_alias_1.id) == len(region))
+            .having(func.count(distinct(tag_alias_1.id)) == len(region))
         )
     
     # Filter by license
@@ -151,7 +200,7 @@ async def search_models(
             .join(tag_alias_2, tag_alias_2.id == repo_tag_link_alias_2.tag_id)
             .where(tag_alias_2.category_name == "license", tag_alias_2.value.in_(license))
             .group_by(Dataset)
-            .having(func.count(tag_alias_2.id) == len(license))
+            .having(func.count(distinct(tag_alias_2.id)) == len(license))
         )
     
     # Filter by language
@@ -161,7 +210,7 @@ async def search_models(
             .join(tag_alias_3, tag_alias_3.id == repo_tag_link_alias_3.tag_id)
             .where(tag_alias_3.category_name == "language", tag_alias_3.value.in_(language))
             .group_by(Dataset)
-            .having(func.count(tag_alias_3.id) == len(language))
+            .having(func.count(distinct(tag_alias_3.id)) == len(language))
         )
         
     # Filter by library
@@ -171,7 +220,7 @@ async def search_models(
             .join(tag_alias_4, tag_alias_4.id == repo_tag_link_alias_4.tag_id)
             .where(tag_alias_4.category_name == "library", tag_alias_4.value.in_(library))
             .group_by(Dataset)
-            .having(func.count(tag_alias_4.id) == len(library))
+            .having(func.count(distinct(tag_alias_4.id)) == len(library))
         )
         
     # Filter by tasks
@@ -181,7 +230,7 @@ async def search_models(
             .join(Task, Task.task_id == RepositoryTaskLink.task_id)
             .where(Task.name.in_(library))
             .group_by(Dataset)
-            .having(func.count(Task.task_id) == len(tasks))
+            .having(func.count(distinct(Task.task_id)) == len(tasks))
         )
     
     query = (query.order_by(asc(Dataset.repository_id)))
