@@ -56,7 +56,7 @@ async def search_models(
             query.join(repo_tag_link_alias_1, repo_tag_link_alias_1.repository_id == Repository.repository_id)
             .join(tag_alias_1, tag_alias_1.id == repo_tag_link_alias_1.tag_id)
             .where(tag_alias_1.category_name == "region", tag_alias_1.value.in_(region))
-            .group_by(Model.model_id)
+            .group_by(Model)
             .having(func.count(tag_alias_1.id) == len(region))
         )
     
@@ -66,7 +66,7 @@ async def search_models(
             query.join(repo_tag_link_alias_2, repo_tag_link_alias_2.repository_id == Repository.repository_id)
             .join(tag_alias_2, tag_alias_2.id == repo_tag_link_alias_2.tag_id)
             .where(tag_alias_2.category_name == "license", tag_alias_2.value.in_(license))
-            .group_by(Model.model_id)
+            .group_by(Model)
             .having(func.count(tag_alias_2.id) == len(license))
         )
     
@@ -76,7 +76,7 @@ async def search_models(
             query.join(repo_tag_link_alias_3, repo_tag_link_alias_3.repository_id == Repository.repository_id)
             .join(tag_alias_3, tag_alias_3.id == repo_tag_link_alias_3.tag_id)
             .where(tag_alias_3.category_name == "language", tag_alias_3.value.in_(language))
-            .group_by(Model.model_id)
+            .group_by(Model)
             .having(func.count(tag_alias_3.id) == len(language))
         )
         
@@ -86,7 +86,7 @@ async def search_models(
             query.join(repo_tag_link_alias_4, repo_tag_link_alias_4.repository_id == Repository.repository_id)
             .join(tag_alias_4, tag_alias_4.id == repo_tag_link_alias_4.tag_id)
             .where(tag_alias_4.category_name == "library", tag_alias_4.value.in_(library))
-            .group_by(Model.model_id)
+            .group_by(Model)
             .having(func.count(tag_alias_4.id) == len(library))
         )
         
@@ -96,7 +96,7 @@ async def search_models(
             query.join(repo_task_link_alias_1, repo_task_link_alias_1.repository_id == Repository.repository_id)
             .join(task_alias_1, task_alias_1.task_id == repo_task_link_alias_1.task_id)
             .where(task_alias_1.name.in_(tasks))
-            .group_by(Model.model_id)
+            .group_by(Model)
             .having(func.count(task_alias_1.task_id) == len(tasks))
         )
     
@@ -140,7 +140,7 @@ async def search_models(
             query.join(repo_tag_link_alias_1, repo_tag_link_alias_1.repository_id == Repository.repository_id)
             .join(tag_alias_1, tag_alias_1.id == repo_tag_link_alias_1.tag_id)
             .where(tag_alias_1.category_name == "region", tag_alias_1.value.in_(region))
-            .group_by(Model.model_id)
+            .group_by(Dataset)
             .having(func.count(tag_alias_1.id) == len(region))
         )
     
@@ -150,7 +150,7 @@ async def search_models(
             query.join(repo_tag_link_alias_2, repo_tag_link_alias_2.repository_id == Repository.repository_id)
             .join(tag_alias_2, tag_alias_2.id == repo_tag_link_alias_2.tag_id)
             .where(tag_alias_2.category_name == "license", tag_alias_2.value.in_(license))
-            .group_by(Model.model_id)
+            .group_by(Dataset)
             .having(func.count(tag_alias_2.id) == len(license))
         )
     
@@ -160,7 +160,7 @@ async def search_models(
             query.join(repo_tag_link_alias_3, repo_tag_link_alias_3.repository_id == Repository.repository_id)
             .join(tag_alias_3, tag_alias_3.id == repo_tag_link_alias_3.tag_id)
             .where(tag_alias_3.category_name == "language", tag_alias_3.value.in_(language))
-            .group_by(Model.model_id)
+            .group_by(Dataset)
             .having(func.count(tag_alias_3.id) == len(language))
         )
         
@@ -170,7 +170,7 @@ async def search_models(
             query.join(repo_tag_link_alias_4, repo_tag_link_alias_4.repository_id == Repository.repository_id)
             .join(tag_alias_4, tag_alias_4.id == repo_tag_link_alias_4.tag_id)
             .where(tag_alias_4.category_name == "library", tag_alias_4.value.in_(library))
-            .group_by(Model.model_id)
+            .group_by(Dataset)
             .having(func.count(tag_alias_4.id) == len(library))
         )
         
@@ -180,14 +180,14 @@ async def search_models(
             query.join(RepositoryTaskLink, RepositoryTaskLink.repository_id == Repository.repository_id)
             .join(Task, Task.task_id == RepositoryTaskLink.task_id)
             .where(Task.name.in_(library))
-            .group_by(Model.model_id)
+            .group_by(Dataset)
             .having(func.count(Task.task_id) == len(tasks))
         )
     
-    query = (query.order_by(asc(Model.repository_id)))
+    query = (query.order_by(asc(Dataset.repository_id)))
     
     result = await db.session.execute(query.offset(offset).limit(limit))
     
-    models = result.scalars().all()
-    return models
+    datasets = result.scalars().all()
+    return datasets
 
