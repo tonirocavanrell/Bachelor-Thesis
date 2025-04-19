@@ -143,7 +143,7 @@ class DatasetResponse(BaseModel):
 """
 TAG CATEGORIES FOR BETTER FILTERING
 """
-class OtherTag(str, Enum):
+class OtherTag(str, enum.Enum):
     endpoints_compatible      = "endpoints_compatible"
     autotrain_compatible      = "autotrain_compatible"
     eight_bit                 = "8-bit"
@@ -156,7 +156,7 @@ class OtherTag(str, Enum):
     text_embeddings_inference = "text-embeddings-inference"
     co2_eq_emissions          = "co2_eq_emissions"
     
-class PipelineTag(str, Enum):
+class PipelineTag(str, enum.Enum):
     text_classification          = "text-classification"
     token_classification         = "token-classification"
     table_question_answering     = "table-question-answering"
