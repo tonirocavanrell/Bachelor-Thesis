@@ -11,7 +11,7 @@ sys.path.append(backend_root)
 
 from sqlmodel import select
 from app.db import db
-from app.models.repository import Repository
+from app.models.sql_models import Repository
 
 
 async def process_repositories(csv_file_path: str, type: str):

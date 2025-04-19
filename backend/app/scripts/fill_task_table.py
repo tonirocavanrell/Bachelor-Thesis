@@ -13,7 +13,7 @@ backend_root = os.path.abspath(os.path.join(script_dir, "../.."))
 sys.path.append(backend_root)
 
 from app.db import db
-from app.models.repository import Task
+from app.models.sql_models import Task
 
 
 async def process_repository_tasks(csv_file_path: str):

@@ -9,7 +9,7 @@ backend_root = os.path.abspath(os.path.join(script_dir, "../.."))
 sys.path.append(backend_root)
 
 from backend.app.db import db
-from backend.app.models.repository import Dataset, Model, Repository
+from app.models.sql_models import Dataset, Model, Repository
 
 async def process_dataset_models(csv_file_path: str, type: str):
         

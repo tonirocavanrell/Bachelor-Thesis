@@ -11,7 +11,7 @@ backend_root = os.path.abspath(os.path.join(script_dir, "../.."))
 sys.path.append(backend_root)
 
 from app.db import db
-from app.models.repository import Repository, RepositoryTagLink, RepositoryTaskLink, Tag, Task
+from app.models.sql_models import Repository, RepositoryTagLink, RepositoryTaskLink, Tag, Task
 
 
 def parse_tag(raw_tag: str) -> str:
@@ -24,8 +24,8 @@ def parse_tag(raw_tag: str) -> str:
         # Trim whitespace, if needed
         tag_value = tag_value
     else:
-        return raw_tag
-    return tag_value
+        return None, raw_tag
+    return category_name, tag_value
 
 async def process_repository_tags(csv_file_path: str, type: str):
     """
@@ -61,10 +61,17 @@ async def process_repository_tags(csv_file_path: str, type: str):
                 # Expecting the tag to be in the format "category:value".
                                 
                 # Look up the corresponding Tag record.
-                tag_stmt = select(Tag).where(
-                    Tag.tag_type == type,
-                    Tag.value == raw_tag
-                )
+                if not raw_tag.category_name:
+                    tag_stmt = select(Tag).where(
+                        Tag.tag_type == type,
+                        Tag.value == raw_tag.tag_value
+                    )
+                else:
+                    tag_stmt = select(Tag).where(
+                        Tag.tag_type == type,
+                        Tag.category_name == raw_tag.category_name,
+                        Tag.value == raw_tag.tag_value
+                    )
                 tag_obj = await db.session.execute(tag_stmt)
                 tag = tag_obj.scalars().first()
                 if not tag:

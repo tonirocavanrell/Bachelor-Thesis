@@ -6,7 +6,7 @@ from fastapi import APIRouter, Query, status
 from sqlalchemy.orm import aliased
 
 from app.config import Settings, get_settings
-from app.models.repository import Dataset, DatasetResponse, Model, ModelResponse, Repository
+from app.models.sql_models import Dataset, DatasetResponse, Model, ModelResponse, Repository
 
 from app.db import db
 

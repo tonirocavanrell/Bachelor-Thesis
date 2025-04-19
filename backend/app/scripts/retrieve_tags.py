@@ -9,7 +9,7 @@ backend_root = os.path.abspath(os.path.join(script_dir, "../.."))
 sys.path.append(backend_root)
 
 from sqlmodel import Session, SQLModel, create_engine, select
-from app.models.repository import Tag
+from app.models.sql_models import Tag
 from app.db import db
 
 def fetch_tags(endpoint_url):
