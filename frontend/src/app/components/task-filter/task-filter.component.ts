@@ -4,7 +4,7 @@ import { MatIconModule }     from '@angular/material/icon';
 import { MatInputModule }    from '@angular/material/input';
 import { MatFormFieldModule, MatLabel } from '@angular/material/form-field';
 import { MatChipsModule }    from '@angular/material/chips';
-import { FormsModule }       from '@angular/forms';
+import { FormsModule }          from '@angular/forms';
 
 @Component({
   selector: 'app-task-filter',
@@ -27,7 +27,7 @@ export class TaskFilterComponent {
     {
       name : 'Software Development',
       chips: [
-        'Code generator',
+        'Code generation',
         'Code completion',
         'Data analysis',
         'Program synthesis',

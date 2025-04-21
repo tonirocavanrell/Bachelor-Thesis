@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import Settings, get_settings
 from app.db import db
@@ -12,6 +13,14 @@ def init_app():
     app = FastAPI(
         title=settings.SWAGGER_TITLE,
         version=settings.version
+    )
+    
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[ "*" ], 
+        allow_methods=["*"],
+        allow_headers=[ "Content-Type", "Authorization" ],
+        allow_credentials=True,
     )
     
     @app.on_event("startup")

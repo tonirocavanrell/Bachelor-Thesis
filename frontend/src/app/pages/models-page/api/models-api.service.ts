@@ -1,8 +1,8 @@
-// src/app/pages/models-page/models-api.service.ts
 import { Injectable }         from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable }         from 'rxjs';
+import { Observable, firstValueFrom }         from 'rxjs';
 import { ModelResponse }      from './models.api';
+import { environment } from 'src/environment/environment.prod';
 
 export interface ModelFilters {
   regions?:      string[];
@@ -19,31 +19,21 @@ export interface ModelFilters {
 
 @Injectable({ providedIn: 'root' })
 export class ModelsApiService {
-  private readonly BASE = '/models';   // adjust if your API sits under /api/models
-
+  private readonly BASE = `${environment.apiUrl}/filter/models`;
+  
   constructor(private http: HttpClient) {}
 
-  list(filters: ModelFilters = {}): Observable<ModelResponse[]> {
+  async list(filters: ModelFilters = {}): Promise<ModelResponse[]> {
     let params = new HttpParams();
-
-    // helper to append arrays
-    const appendArray = (key: string, arr?: string[]) => {
-      if (!arr?.length) return;
-      arr.forEach(v => params = params.append(key, v));
-    };
-
-    appendArray('regions',      filters.regions);
-    appendArray('licences',     filters.licences);
-    appendArray('languages',    filters.languages);
-    appendArray('libraries',    filters.libraries);
-    appendArray('tasks',        filters.tasks);
-    appendArray('pipeline_tags',filters.pipeline_tags);
-    appendArray('other_tags',   filters.other_tags);
-    appendArray('datasets',     filters.datasets);
-
-    if (filters.limit  != null) params = params.set('limit',  filters.limit.toString());
-    if (filters.offset != null) params = params.set('offset', filters.offset.toString());
-
-    return this.http.get<ModelResponse[]>(this.BASE, { params });
+    Object.entries(filters).forEach(([key, value]) => {
+      if (Array.isArray(value)) {
+        value.forEach(v => (params = params.append(key, v)));
+      } else if (value != null) {
+        params = params.set(key, value.toString());
+      }
+    });
+    const request$: Observable<ModelResponse[]> =
+      this.http.get<ModelResponse[]>(this.BASE, { params });
+    return await firstValueFrom(request$);
   }
 }

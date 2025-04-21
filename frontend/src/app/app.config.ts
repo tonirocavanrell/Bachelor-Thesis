@@ -2,7 +2,7 @@ import { ApplicationConfig, importProvidersFrom, provideZoneChangeDetection } fr
 import { provideRouter }              from '@angular/router';
 import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
 import { provideAnimations }          from '@angular/platform-browser/animations';
-import { provideHttpClient }          from '@angular/common/http';
+import { provideHttpClient, withFetch } from '@angular/common/http';
 
 import { FlexLayoutModule }           from '@ngbracket/ngx-layout';
 import { MatToolbarModule }           from '@angular/material/toolbar';
@@ -18,7 +18,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideClientHydration(withEventReplay()),
 
-    provideHttpClient(),
+    provideHttpClient(withFetch()),
     provideAnimations(),
 
     provideMomentDateAdapter(),
