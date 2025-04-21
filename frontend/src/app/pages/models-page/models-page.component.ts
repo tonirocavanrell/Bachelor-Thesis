@@ -1,75 +1,90 @@
-import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, effect, signal, computed } from '@angular/core';
+import { NgFor, CommonModule } from '@angular/common';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 
-interface ModelItem {
-  name: string;
-  lastUpdate: string;
-  commits: string;
-  score: number;
-}
+import { TaskFilterComponent }  from '../../components/task-filter/task-filter.component';
+import { FilterBarComponent }   from '../../components/filter-bar/filter-bar.component';
+import { ModelCardComponent, ModelSummary } from '../../components/model-card/model-card.component';
+import { ModelsApiService, ModelFilters } from './api/models-api.service';
+import { ModelResponse } from './api/models.api';
+import { MatProgressBarModule }            from '@angular/material/progress-bar';
+
+export const FAKE_DATA: ModelSummary[] = [
+  {
+    fullName:   'deeperseek-ai/DeepSeek-R1',
+    category:   'Code Generator',
+    lastUpdate: new Date('2025/02/21'),
+    downloads:  189_000,
+    likes:      268,
+    score:      93.2
+  },
+  {
+    fullName:   'deeperseek-ai/DeepSeek-R1v2',
+    category:   'Code Generator',
+    lastUpdate: new Date('2025/01/15'),
+    downloads:  145_000,
+    likes:      320,
+    score:      92.2
+  },
+  {
+    fullName:   'deeperseek-ai/DeepSeek-R1v3',
+    category:   'Code Generator',
+    lastUpdate: new Date('2025/03/01'),
+    downloads:  90_000,
+    likes:      280,
+    score:      92.0
+  }
+  // …add as many rows as you like
+];
 
 @Component({
   selector: 'app-models-page',
+  standalone: true,
+  imports: [
+    TaskFilterComponent, FilterBarComponent, ModelCardComponent,
+    CommonModule, NgFor, MatPaginatorModule, MatProgressBarModule
+  ],
   templateUrl: './models-page.component.html',
-  styleUrls: ['./models-page.component.scss'],
-  imports: [FormsModule, CommonModule],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  styleUrls:  ['./models-page.component.scss']
 })
-export class ModelsPageComponent implements OnInit {
-  
-  // Example search/filter properties:
-  repositoryName: string = '';
-  dateFrom: string = '';
-  dateTo: string = '';
-  licenseType: string = '';
-  language: string = '';
-  commitsRange: number | null = null;
+export class ModelsPageComponent {
+  public filters = signal<ModelFilters>({ limit:10, offset:0 });
+  readonly viewModels = signal<ModelSummary[]>([]);
+  readonly loading = signal(false);
 
-  // Example data for displaying model results (mock data).
-  // Normally, you'd fetch this from a service (e.g., ModelsService).
-  models: ModelItem[] = [
-    { name: 'deeperseek-ai/DeepSeek-R1',  lastUpdate: '21/02/2025', commits: '100K + 298', score: 93.2 },
-    { name: 'deeperseek-ai/DeepSeek-R1v2', lastUpdate: '15/01/2025', commits: '95K + 320',  score: 92.9 },
-    { name: 'deeperseek-ai/DeepSeek-R1v3', lastUpdate: '01/03/2025', commits: '90K + 280',  score: 92.0 }
-  ];
+  readonly totalCount = signal(0);
 
-  // Pagination properties
-  currentPage: number = 1;
-  totalPages: number = 10; // Example
-
-  constructor() {}
-
-  ngOnInit(): void {
-    // Initialization logic if needed.
-  }
-
-  onSearch(): void {
-    // Implement your search logic here:
-    // 1. Use the values of repositoryName, dateFrom, dateTo, licenseType, language, commitsRange
-    // 2. Fetch data from API or filter local data
-    console.log('Searching with:', {
-      repositoryName: this.repositoryName,
-      dateFrom: this.dateFrom,
-      dateTo: this.dateTo,
-      licenseType: this.licenseType,
-      language: this.language,
-      commitsRange: this.commitsRange
+  constructor(private api: ModelsApiService) {
+    effect(() => {
+      const f = this.filters();
+      this.loading.set(true);
+      this.api.list(f).subscribe({
+        next: (data: ModelResponse[]) => {
+          const summaries: ModelSummary[] = data.map(m => ({
+            fullName:   m.full_name,
+            category:   m.category,
+            lastUpdate: new Date(m.last_update),
+            downloads:  m.downloads,
+            likes:      m.likes,
+            score:      m.score
+          }));
+          this.viewModels.set(summaries);
+          this.loading.set(false);
+        },
+        error: () => this.loading.set(false)
+      });
     });
   }
 
-  // Pagination logic
-  prevPage(): void {
-    if (this.currentPage > 1) {
-      this.currentPage--;
-      // Trigger data fetch or update for that page
-    }
+  onFiltersChange(f: ModelFilters) {
+    this.filters.set({ ...f, limit: 10, offset: 0 });
   }
 
-  nextPage(): void {
-    if (this.currentPage < this.totalPages) {
-      this.currentPage++;
-      // Trigger data fetch or update for that page
-    }
+  onTasksChange(tasks: string[]) {
+    this.filters.update(cur => ({ ...cur, tasks, offset: 0 }));
+  }
+
+  onPageChange(ev: PageEvent) {
+    this.filters.update(cur => ({ ...cur, offset: ev.pageIndex * (cur.limit ?? 10) }));
   }
 }
