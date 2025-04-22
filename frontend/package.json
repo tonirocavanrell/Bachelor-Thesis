@@ -11,6 +11,9 @@
     "serve:ssr:frontend": "node dist/frontend/server/server.mjs"
   },
   "private": true,
+  "overrides": {
+    "entities": "3.2.0"
+  },
   "dependencies": {
     "@analogjs/vite-plugin-angular": "^1.15.1",
     "@angular/animations": "^19.2.7",
