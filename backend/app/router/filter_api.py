@@ -207,9 +207,9 @@ async def filter_models(
             )
             query = query.where(exists(subq))
     
-    count_query = select(func.count(Model.model_id)).select_from(query.subquery())
+    count_query = select(func.count()).select_from(query.subquery())
     total_count_res = await db.session.execute(count_query)
-    total_count = total_count_res.scalar_one()
+    total_count = total_count_res.scalar()
     
     column = getattr(Repository, sort_field.value)
     query = query.order_by( asc(column) if sort_order == SortOrder.asc else desc(column) )
