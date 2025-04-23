@@ -212,8 +212,8 @@ async def filter_models(
         
     result = await db.session.execute(query.offset(offset).limit(limit))
     
-    models = result.scalars().all()
-    return models
+    rows = result.mappings().all()
+    return [ModelResponse(**r) for r in rows]
 
 
 @router.get("/datasets", status_code=status.HTTP_200_OK)
