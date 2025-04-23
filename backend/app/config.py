@@ -8,7 +8,7 @@ from pydantic import Field, field_validator
 log = logging.getLogger('uvicorn')
 class Settings(BaseSettings):
 
-    SWAGGER_TITLE: str = 'ML-AssetetSelection API'
+    SWAGGER_TITLE: str = 'ML-AssetSelection API'
     version: str = '0.1.0'
 
     db_user: str = os.getenv("POSTGRES_USER", "mlasset")
