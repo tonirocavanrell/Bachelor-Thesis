@@ -122,6 +122,10 @@ class ModelResponse(BaseModel):
 
     class Config:
         from_attributes = True
+        
+class FilterModelResponse(BaseModel):
+    total_count: int
+    list_models: List[ModelResponse]
     
 class Dataset(SQLModel, table=True):
     """

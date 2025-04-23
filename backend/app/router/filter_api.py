@@ -10,7 +10,7 @@ from fastapi import APIRouter, Query, status
 from sqlalchemy.orm import aliased
 
 from app.config import Settings, get_settings
-from app.models.sql_models import Dataset, DatasetResponse, Model, ModelResponse, OtherTag, PipelineTag, Repository, RepositoryTagLink, RepositoryTaskLink, SortField, SortOrder, Tag, Task
+from app.models.sql_models import Dataset, DatasetResponse, FilterModelResponse, Model, ModelResponse, OtherTag, PipelineTag, Repository, RepositoryTagLink, RepositoryTaskLink, SortField, SortOrder, Tag, Task
 
 from app.db import db
 
@@ -46,7 +46,7 @@ async def filter_models(
     ),
     limit: int = Query(10, ge=1),  # default to 10 results
     offset: int = Query(0, ge=0),  # default to no offset
-):
+) -> FilterModelResponse:
     
     
     # ALIAS REPOTAGLINK
@@ -218,10 +218,10 @@ async def filter_models(
     
     rows = result.mappings().all()
     
-    result_models = {
-        "total_count": total_count,
-        "models": [ModelResponse(**r) for r in rows]
-    }
+    result_models = FilterModelResponse(
+        total_count=total_count,
+        list_models=[ModelResponse(**r) for r in rows]
+    )
     
     return result_models
 
