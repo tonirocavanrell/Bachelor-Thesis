@@ -46,7 +46,7 @@ async def filter_models(
     ),
     limit: int = Query(10, ge=1),  # default to 10 results
     offset: int = Query(0, ge=0),  # default to no offset
-)->List[ModelResponse]:
+):
     
     
     # ALIAS REPOTAGLINK
@@ -207,13 +207,23 @@ async def filter_models(
             )
             query = query.where(exists(subq))
     
+    count_query = select(func.count(Model.model_id)).select_from(query.subquery())
+    total_count_res = await db.session.execute(count_query)
+    total_count = total_count_res.first()
+    
     column = getattr(Repository, sort_field.value)
     query = query.order_by( asc(column) if sort_order == SortOrder.asc else desc(column) )
         
     result = await db.session.execute(query.offset(offset).limit(limit))
     
     rows = result.mappings().all()
-    return [ModelResponse(**r) for r in rows]
+    
+    result_models = {
+        "total_count": total_count,
+        "models": [ModelResponse(**r) for r in rows]
+    }
+    
+    return result_models
 
 
 @router.get("/datasets", status_code=status.HTTP_200_OK)
