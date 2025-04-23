@@ -209,26 +209,11 @@ async def filter_models(
     
     column = getattr(Repository, sort_field.value)
     query = query.order_by( asc(column) if sort_order == SortOrder.asc else desc(column) )
-    
-    log.info(f"Query: {query}")
         
     result = await db.session.execute(query.offset(offset).limit(limit))
     
-    log.info(f"Result: {result}")
-    rows = result.all()
-    
-    log.info(f"Rows: {rows}")
-    return [
-    ModelResponse(
-        repository_id=row.repository_id,
-        model_id=row.model_id,
-        size=row.size,
-        downloads=row.downloads,
-        likes=row.likes,
-        created_at=row.created_at,
-    )
-    for row in rows
-]
+    models = result.scalars().all()
+    return models
 
 
 @router.get("/datasets", status_code=status.HTTP_200_OK)
