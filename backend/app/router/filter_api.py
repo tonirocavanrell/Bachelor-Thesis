@@ -78,10 +78,10 @@ async def filter_models(
     
     if date_min is not None:
         dt_start = date_min.replace(hour=00, minute=00, second=00, microsecond=000000)
-        query = query.where(Model.created_at >= dt_start)
+        query = query.where(Repository.created_at >= dt_start)
     if date_max is not None:
         dt_end = date_max.replace(hour=23, minute=59, second=59, microsecond=999999)
-        query = query.where(Model.created_at <= dt_end)
+        query = query.where(Repository.created_at <= dt_end)
         
     if downloads_min is not None:
         query = query.where(Repository.downloads >= downloads_min)
