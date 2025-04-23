@@ -16,8 +16,10 @@
       </app-model-card>
 
 
-    <mat-paginator [length]="10000"
+    <mat-paginator [length]="totalCount()"
                     [pageSize]="filters().limit"
+                    [pageSizeOptions]="[10, 25, 50]"
+                    showFirstLastButtons
                     (page)="onPageChange($event)">
     </mat-paginator>
   </section>

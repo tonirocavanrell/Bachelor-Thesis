@@ -26,19 +26,6 @@ export class ModelsApiService {
   
   constructor(private http: HttpClient) {}
 
-  // async list(filters: ModelFilters = {}): Promise<ModelResponse[]> {
-  //   let params = new HttpParams();
-  //   Object.entries(filters).forEach(([key, value]) => {
-  //     if (Array.isArray(value)) {
-  //       value.forEach(v => (params = params.append(key, v)));
-  //     } else if (value != null) {
-  //       params = params.set(key, value.toString());
-  //     }
-  //   });
-  //   const request$: Observable<ModelResponse[]> =
-  //     this.http.get<ModelResponse[]>(this.BASE, { params });
-  //   return await firstValueFrom(request$);
-  // }
   list(filters: ModelFilters = {}): Observable<RawModelsResponse> {
     let params = new HttpParams();
     Object.entries(filters).forEach(([key, value]) => {

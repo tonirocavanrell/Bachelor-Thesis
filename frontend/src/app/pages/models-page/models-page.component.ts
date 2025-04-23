@@ -42,7 +42,6 @@ export class ModelsPageComponent {
           }));
           this.viewModels.set(sums);
   
-          // feed the paginator
           this.totalCount.set(resp.total_count);
   
           this.loading.set(false);
