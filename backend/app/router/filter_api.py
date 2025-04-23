@@ -1,15 +1,16 @@
 
 
 
+from datetime import datetime, time
 import logging
 from typing import List, Optional
-from sqlalchemy import asc, distinct, exists, func
+from sqlalchemy import asc, distinct, exists, func, desc
 from sqlmodel import select
 from fastapi import APIRouter, Query, status
 from sqlalchemy.orm import aliased
 
 from app.config import Settings, get_settings
-from app.models.sql_models import Dataset, DatasetResponse, Model, ModelResponse, OtherTag, PipelineTag, Repository, RepositoryTagLink, RepositoryTaskLink, Tag, Task
+from app.models.sql_models import Dataset, DatasetResponse, Model, ModelResponse, OtherTag, PipelineTag, Repository, RepositoryTagLink, RepositoryTaskLink, SortField, SortOrder, Tag, Task
 
 from app.db import db
 
@@ -29,6 +30,20 @@ async def filter_models(
     pipeline_tags: Optional[List[PipelineTag]] = Query(None),
     other_tags:     Optional[List[OtherTag]]   = Query(None),
     datasets:       Optional[List[str]]        = Query(None),
+    date_min: Optional[datetime] = Query(None),
+    date_max: Optional[datetime] = Query(None),
+    downloads_min: Optional[int] = Query(None),
+    downloads_max: Optional[int] = Query(None),
+    likes_min: Optional[int] = Query(None),
+    likes_max: Optional[int] = Query(None),
+    sort_field: SortField = Query(
+        SortField.repository_id,
+        description="Field to select the sorting"
+    ),
+    sort_order: SortOrder = Query(
+        SortOrder.asc,
+        description="Field to select the sorting order (asc of desc)"
+    ),
     limit: int = Query(10, ge=1),  # default to 10 results
     offset: int = Query(0, ge=0),  # default to no offset
 )->List[ModelResponse]:
@@ -58,7 +73,25 @@ async def filter_models(
     # ALIAS TASK
     task_alias_1 = aliased(Task)
     
-    query = select(Model).join(Repository).where(Repository.repository_type == "model").distinct()
+    query = select(Model.repository_id, Model.model_id, Model.size,
+                   Repository.downloads, Repository.likes, Repository.created_at).join(Repository).where(Repository.repository_type == "model")
+    
+    if date_min is not None:
+        dt_start = date_min.replace(hour=00, minute=00, second=00, microsecond=000000)
+        query = query.where(Model.created_at >= dt_start)
+    if date_max is not None:
+        dt_end = date_max.replace(hour=23, minute=59, second=59, microsecond=999999)
+        query = query.where(Model.created_at <= dt_end)
+        
+    if downloads_min is not None:
+        query = query.where(Repository.downloads >= downloads_min)
+    if downloads_max is not None:
+        query = query.where(Repository.downloads <= downloads_max)
+
+    if likes_min is not None:
+        query = query.where(Repository.likes >= likes_min)
+    if likes_max is not None:
+        query = query.where(Repository.likes <= likes_max)
     
     if regions:
         for region in regions:
@@ -174,12 +207,28 @@ async def filter_models(
             )
             query = query.where(exists(subq))
     
-    query = (query.order_by(asc(Model.repository_id)))
+    column = getattr(Repository, sort_field.value)
+    query = query.order_by( asc(column) if sort_order == SortOrder.asc else desc(column) )
     
+    log.info(f"Query: {query}")
+        
     result = await db.session.execute(query.offset(offset).limit(limit))
     
-    models = result.scalars().all()
-    return models
+    log.info(f"Result: {result}")
+    rows = result.all()
+    
+    log.info(f"Rows: {rows}")
+    return [
+    ModelResponse(
+        repository_id=row.repository_id,
+        model_id=row.model_id,
+        size=row.size,
+        downloads=row.downloads,
+        likes=row.likes,
+        created_at=row.created_at,
+    )
+    for row in rows
+]
 
 
 @router.get("/datasets", status_code=status.HTTP_200_OK)
