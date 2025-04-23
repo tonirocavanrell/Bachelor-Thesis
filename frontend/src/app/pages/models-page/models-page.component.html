@@ -1,41 +1,19 @@
-<!-- <div class="layout-container">
-
-  <aside class="sidebar">
-    <app-task-filter (tasksChange)="onTasksChange($event)"></app-task-filter>
-  </aside>
-
-  <section class="content">
-    <app-filter-bar (filtersChange)="onFiltersChange($event)"></app-filter-bar>
-
-    <app-model-card
-      *ngFor="let m of models()"
-      [model]="m">
-    </app-model-card>
-
-    <mat-paginator [length]="10524" [pageSize]="10"
-                   [pageSize]="filters().limit"
-                   (page)="onPage($event)">
-    </mat-paginator>
-  </section>
-
-</div> -->
 <div>
   <mat-progress-bar *ngIf="loading()" mode="indeterminate"></mat-progress-bar>
 
   <!-- sidebar/filter -->
   <div class="layout-container">
-  <aside class="sidebar">
-    <app-task-filter (tasksChange)="onTasksChange($event)"></app-task-filter>
-  </aside>
-
-  <section class="content">
-    <app-filter-bar (filtersChange)="onFiltersChange($event)"></app-filter-bar>
-
-    <!-- render our mapped ModelSummary objects -->
-    <app-model-card
-      *ngFor="let m of viewModels()"
-      [model]="m">
-    </app-model-card>
+    <aside class="sidebar">
+      <app-task-filter (tasksChange)="onTasksChange($event)"></app-task-filter>
+    </aside>
+  
+    <section class="content">
+      <app-filter-bar (filtersChange)="onFiltersChange($event)"></app-filter-bar>
+  
+      <app-model-card
+        *ngFor="let m of viewModels()"
+        [model]="m">
+      </app-model-card>
 
 
     <mat-paginator [length]="10000"

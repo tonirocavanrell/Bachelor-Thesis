@@ -1,17 +1,15 @@
 <div class="wrapper">
   
     <div class="body">
-      <h3>{{ model.fullName }}</h3>
-      <p class="meta">
-        <strong>{{ model.category }}</strong>
-        <ng-container *ngIf="model.lastUpdate as dt">
-          • Last Update: {{ dt | date:'short' }}
-        </ng-container>
-        • <mat-icon inline>download</mat-icon> {{ model.downloads | number }}
-        • <mat-icon inline>favorite</mat-icon> {{ model.likes | number }}
-      </p>
+      <h3>{{ model.modelId }}</h3>
+        <p class="meta">
+          <ng-container *ngIf="model.createdAt as dt">
+            Created: {{ dt | date:'short' }}
+          </ng-container>
+          • <mat-icon inline>download</mat-icon> {{ model.downloads | number }}
+          • <mat-icon inline>favorite</mat-icon> {{ model.likes | number }}
+          • <mat-icon inline>memory</mat-icon> {{ model.size | number }} bytes
+        </p>
     </div>
-  
-    <div class="score">{{ model.score | number:'1.1-1' }}</div>
-  </div>
+</div>
   
