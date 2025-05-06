@@ -139,6 +139,10 @@ class DatasetResponse(BaseModel):
     class Config:
         from_attributes = True
         
+class FilterDatasetResponse(BaseModel):
+    total_count: int
+    list_datasets: List[DatasetResponse]
+        
         
 """
 TAG CATEGORIES FOR BETTER FILTERING
