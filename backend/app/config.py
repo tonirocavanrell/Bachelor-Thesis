@@ -8,7 +8,7 @@ from pydantic import Field, field_validator
 log = logging.getLogger('uvicorn')
 class Settings(BaseSettings):
 
-    SWAGGER_TITLE: str = 'ML-AssetSelection API'
+    SWAGGER_TITLE: str = 'ML-AssetetSelection API'
     version: str = '0.1.0'
 
     db_user: str = os.getenv("POSTGRES_USER", "mlasset")
@@ -16,9 +16,7 @@ class Settings(BaseSettings):
     db_host: str = os.getenv("DB_HOST", "db")
     db_port: int = os.getenv("DB_PORT", "5432")
     db_name: str = os.getenv("POSTGRES_DB", "mlasset")
-    # db_url: str = f"postgresql+asyncpg://{db_user}:{db_password}@{db_host}:{db_port}/{db_name}"
-    db_url: str = "postgresql+asyncpg://db_user:fLfMeJ0EsRP4bs@db:5432/mlasset_selection_db"
-    
+    db_url: str = f"postgresql+asyncpg://{db_user}:{db_password}@{db_host}:{db_port}/{db_name}"
 
     # Table names
     tag_table: str = os.getenv('TAG_TABLE', 'tag')

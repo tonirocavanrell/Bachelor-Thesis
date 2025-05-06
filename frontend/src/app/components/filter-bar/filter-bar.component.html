@@ -1,80 +1,34 @@
 <form [formGroup]="form" class="filter-grid">
-  <!-- Regions -->
-  <mat-form-field appearance="fill">
-    <mat-label>Regions</mat-label>
-    <mat-select formControlName="regions" multiple>
-      <mat-option *ngFor="let r of regionOptions" [value]="r">{{ r }}</mat-option>
-    </mat-select>
-  </mat-form-field>
+  <!-- Created Between -->
+  <div formGroupName="created">
+    <mat-form-field appearance="fill">
+      <mat-label>Created Between</mat-label>
 
-  <!-- Licences -->
-  <mat-form-field appearance="fill">
-    <mat-label>License</mat-label>
-    <mat-select formControlName="licences" multiple>
-      <mat-option *ngFor="let l of licenceOptions" [value]="l">{{ l }}</mat-option>
-    </mat-select>
-  </mat-form-field>
+      <mat-date-range-input [rangePicker]="picker1">
+        <input matStartDate formControlName="start" />
+        <input matEndDate   formControlName="end"   />
+      </mat-date-range-input>
 
-  <!-- Languages -->
-  <mat-form-field appearance="fill">
-    <mat-label>Languages</mat-label>
-    <mat-select formControlName="languages" multiple>
-      <mat-option *ngFor="let lang of languageOptions" [value]="lang">{{ lang }}</mat-option>
-    </mat-select>
-  </mat-form-field>
+      <mat-datepicker-toggle matSuffix [for]="picker1"></mat-datepicker-toggle>
+      <mat-date-range-picker #picker1></mat-date-range-picker>
+    </mat-form-field>
+  </div>
 
-  <!-- Libraries -->
+  <!-- Type of licence -->
   <mat-form-field appearance="fill">
-    <mat-label>Libraries</mat-label>
-    <mat-select formControlName="libraries" multiple>
-      <mat-option *ngFor="let lib of libraryOptions" [value]="lib">{{ lib }}</mat-option>
-    </mat-select>
-  </mat-form-field>
-
-  <!-- Pipeline Tags -->
-  <mat-form-field appearance="fill">
-    <mat-label>Pipeline Tags</mat-label>
-    <mat-select formControlName="pipeline_tags" multiple>
-      <mat-option *ngFor="let pt of pipelineTagOptions" [value]="pt">{{ pt }}</mat-option>
-    </mat-select>
-  </mat-form-field>
-
-  <!-- Other Tags -->
-  <mat-form-field appearance="fill">
-    <mat-label>Other Tags</mat-label>
-    <mat-select formControlName="other_tags" multiple>
-      <mat-option *ngFor="let ot of otherTagOptions" [value]="ot">{{ ot }}</mat-option>
-    </mat-select>
-  </mat-form-field>
-
-  <!-- Datasets -->
-  <mat-form-field appearance="fill">
-    <mat-label>Datasets</mat-label>
-    <mat-select formControlName="datasets" multiple>
-      <mat-option *ngFor="let ds of datasetOptions" [value]="ds">{{ ds }}</mat-option>
-    </mat-select>
-  </mat-form-field>
-
-  <mat-form-field appearance="fill">
-    <mat-label>Sort by</mat-label>
-    <mat-select formControlName="sort_field">
-      <mat-option *ngFor="let f of sortFieldOptions" [value]="f">
-        {{ f }}
+    <mat-label>Type of licence</mat-label>
+    <mat-select formControlName="license">
+      <mat-option value="">None</mat-option>
+      <mat-option *ngFor="let l of ['MIT','Apache‑2.0','GPL‑3.0']" [value]="l">
+        {{ l }}
       </mat-option>
     </mat-select>
   </mat-form-field>
 
-  <mat-form-field appearance="fill">
-    <mat-label>Order</mat-label>
-    <mat-select formControlName="sort_order">
-      <mat-option *ngFor="let o of sortOrderOptions" [value]="o">
-        {{ o }}
-      </mat-option>
-    </mat-select>
-  </mat-form-field>
-
-  <!-- (keep your existing date-range / slider / toggle / sort here…) -->
+  <!-- Lightweight toggle -->
+  <mat-slide-toggle formControlName="lightweight">Lightweight</mat-slide-toggle>
 
   <span class="spacer"></span>
+
   <button mat-raised-button color="primary" (click)="search()">Search</button>
 </form>
