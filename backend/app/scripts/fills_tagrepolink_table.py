@@ -57,25 +57,25 @@ async def process_repository_tags(csv_file_path: str, type: str):
             # tags_list = [t.strip().strip("'").strip('"') for t in tags_str.split(",") if t.strip()]
             parsed_tags = [parse_tag(tag) for tag in tags_list]
             
-            for raw_tag in parsed_tags:
+            for category_name, tag_value in parsed_tags:
                 # Expecting the tag to be in the format "category:value".
                                 
                 # Look up the corresponding Tag record.
-                if not raw_tag.category_name:
+                if not category_name:
                     tag_stmt = select(Tag).where(
                         Tag.tag_type == type,
-                        Tag.value == raw_tag.tag_value
+                        Tag.value == tag_value
                     )
                 else:
                     tag_stmt = select(Tag).where(
                         Tag.tag_type == type,
-                        Tag.category_name == raw_tag.category_name,
-                        Tag.value == raw_tag.tag_value
+                        Tag.category_name == category_name,
+                        Tag.value == tag_value
                     )
                 tag_obj = await db.session.execute(tag_stmt)
                 tag = tag_obj.scalars().first()
                 if not tag:
-                    print(f"Tag '{raw_tag}' not found in the database. Skipping it.")
+                    print(f"Tag '{tag_value}' not found in the database. Skipping it.")
                     continue
                 
                 # Check if the link already exists to avoid duplicates.
