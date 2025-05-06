@@ -324,20 +324,21 @@ async def filter_datasets(
         query = query.where(Repository.likes <= likes_max)
     
     # Filter by disciplines
-    if disciplines:
-        for discipline in disciplines:
-            subq = (
-                select(1)
-                .select_from(repo_tag_link_alias_1)
-                .join(tag_alias_1, tag_alias_1.id == repo_tag_link_alias_1.tag_id)
-                .where(
-                    repo_tag_link_alias_1.repository_id == Repository.repository_id,
-                    tag_alias_1.category_name == "other",
-                    tag_alias_1.value == discipline,
-                    tag_alias_1.tag_type == "dataset"
-                )
-            )
-            query = query.where(exists(subq))
+    # RIGHT NOW THIS IS COMMENTED OUT BECAUSE THERE ARE NOT YET ANY DATASET WITH "OTHER" TAG IN THE DATABASE
+    # if disciplines:
+    #     for discipline in disciplines:
+    #         subq = (
+    #             select(1)
+    #             .select_from(repo_tag_link_alias_1)
+    #             .join(tag_alias_1, tag_alias_1.id == repo_tag_link_alias_1.tag_id)
+    #             .where(
+    #                 repo_tag_link_alias_1.repository_id == Repository.repository_id,
+    #                 tag_alias_1.category_name == "other",
+    #                 tag_alias_1.value == discipline,
+    #                 tag_alias_1.tag_type == "dataset"
+    #             )
+    #         )
+    #         query = query.where(exists(subq))
     
     # Filter by license
     if licences:
@@ -459,7 +460,7 @@ async def filter_datasets(
                 .join(tag_alias_9, tag_alias_9.id == repo_tag_link_alias_9.tag_id)
                 .where(
                     repo_tag_link_alias_9.repository_id == Repository.repository_id,
-                    tag_alias_9.category_name == "tasks_ids",
+                    tag_alias_9.category_name == "task_ids",
                     tag_alias_9.value == task_id,
                     tag_alias_9.tag_type == "dataset"
                 )

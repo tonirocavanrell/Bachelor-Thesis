@@ -13,7 +13,7 @@ class Settings(BaseSettings):
 
     db_user: str = os.getenv("POSTGRES_USER", "mlasset")
     db_password: str = os.getenv("POSTGRES_PASSWORD", "mlasset")
-    db_host: str = os.getenv("DB_HOST", "db")
+    db_host: str = os.getenv("DB_HOST", "localhost")
     db_port: int = os.getenv("DB_PORT", "5432")
     db_name: str = os.getenv("POSTGRES_DB", "mlasset")
     db_url: str = f"postgresql+asyncpg://{db_user}:{db_password}@{db_host}:{db_port}/{db_name}"
