@@ -3,11 +3,12 @@ import { CommonModule }  from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 
 export interface ModelSummary {
-  modelId:       string;
-  size:          number;
-  createdAt:     Date | null;
+  fullName:    string;
+  category:    string;
+  lastUpdate:  Date | null;
   downloads:   number;
   likes:       number;
+  score:       number;
 }
 
 @Component({

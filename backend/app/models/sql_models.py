@@ -116,16 +116,9 @@ class ModelResponse(BaseModel):
     model_id: str
     size: Optional[float]
     repository_id: int
-    downloads: Optional[int]
-    likes: Optional[int]
-    created_at: Optional[datetime]    
 
     class Config:
         from_attributes = True
-        
-class FilterModelResponse(BaseModel):
-    total_count: int
-    list_models: List[ModelResponse]
     
 class Dataset(SQLModel, table=True):
     """
@@ -215,12 +208,4 @@ class PipelineTag(str, enum.Enum):
     visual_document_retrieval    = "visual-document-retrieval"
     any_to_any                   = "any-to-any"
     
-class SortField(str, enum.Enum):
-    repository_id = "repository_id"
-    created_at    = "created_at"
-    downloads     = "downloads"
-    likes         = "likes"
-
-class SortOrder(str, enum.Enum):
-    asc  = "asc"
-    desc = "desc"
+    
