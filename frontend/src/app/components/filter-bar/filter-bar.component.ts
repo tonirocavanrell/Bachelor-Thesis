@@ -7,6 +7,7 @@ import { MatSelectModule }      from '@angular/material/select';
 import { MatInputModule }       from '@angular/material/input';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { Ng5SliderModule } from 'ng5-slider';
+import { OtherTag, PipelineTag, SortField, SortOrder } from 'src/app/models/tags';
 
 @Component({
   selector: 'app-filter-bar',
@@ -27,24 +28,30 @@ export class FilterBarComponent {
 
   @Output() filtersChange = new EventEmitter<any>();
 
+  regionOptions      = ['us', 'eu'];
+  licenceOptions     = ['MIT', 'Apache-2.0', 'GPL-3.0'];
+  languageOptions    = ['en', 'eu', 'es', 'fon'];
+  libraryOptions     = ['numpy', 'react', 'express'];
+  pipelineTagOptions = Object.values(PipelineTag);
+  otherTagOptions    = Object.values(OtherTag);
+  sortFieldOptions   = Object.values(SortField);
+  sortOrderOptions   = Object.values(SortOrder);
+  datasetOptions     = ['imagenet', 'cifar10', 'mnist'];
+
   form = this.fb.group({
-    created: this.fb.group({
-      start: null,
-      end:   null,
-    }),
-    // slider: two separate controls so ng5‑slider can bind to each
-    commitMin: 0,
-    commitMax: 1000,
-  
-    license:     '',
-    language:    '',
-    lightweight: false,
-    sort:        this.fb.group({ field: 'likes', dir: 'desc' })
+    regions:       [[]],
+     licences:      [[]],
+     languages:     [[]],
+     libraries:     [[]],
+     pipeline_tags: [[]],
+     other_tags:    [[]],
+     datasets:      [[]],
+
+    sort_field: SortField.RepositoryId,
+    sort_order:   SortOrder.Asc
   });
   
 
-  /** Emit on explicit click (better UX for heavy queries).
-      Drop if you prefer auto‑update via valueChanges. */
   search() {
     this.filtersChange.emit(this.form.value);
   }

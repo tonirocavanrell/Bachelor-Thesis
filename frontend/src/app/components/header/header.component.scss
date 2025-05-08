@@ -1,0 +1,26 @@
+/* task‑filter.component.scss */
+
+:host {
+    display: block;
+    width: 280px;
+    padding: 1rem;
+    background: #365b6d;    // sidebar blue
+    color: #fff;
+  
+    h3 { margin: 1rem 0 .3rem; font-size: .95rem; }
+  }
+  
+  /* force these vars into the chip option elements */
+  :host ::ng-deep .mat-mdc-chip-option {
+    --mdc-chip-container-color:        #628b95;  /* unselected background */
+    --mdc-chip-label-text-color:       #ffffff;  /* unselected text       */
+  }
+  
+  :host ::ng-deep .mat-mdc-chip-option.mdc-evolution-chip--selected,
+  :host ::ng-deep .mat-mdc-chip-option[aria-selected='true'] {
+    --mdc-chip-selected-container-color:   #48a3bb;  /* selected bg */
+    --mdc-chip-selected-label-text-color:  #163d59;  /* selected fg */
+  }
+  
+  .search-field { width: 100%; }
+  

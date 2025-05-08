@@ -1,0 +1,27 @@
+<header class="app-header">
+
+    <!-- ─── TOP ROW: logo + nav links + register/user ─── -->
+    <div class="top-bar">
+      <div class="logo" (click)="goHome()">
+        <!-- <img src="" alt="Logo" /> -->
+        <span>MLAssetSelection</span>
+      </div>
+  
+      <nav class="main-nav">
+        <button
+          *ngFor="let link of navLinks"
+          [routerLink]="link.path"
+          routerLinkActive="active"
+          class="nav-button"
+        >
+          {{ link.label }}
+        </button>
+      </nav>
+  
+      <div class="user-actions">
+        <a routerLink="/register" class="register">Register</a>
+        <i class="fa fa-user-circle user-icon"></i>
+      </div>
+    </div> 
+</header>
+  
