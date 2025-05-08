@@ -6,7 +6,7 @@ import { TaskFilterComponent }  from '../../components/task-filter/task-filter.c
 import { FilterBarComponent }   from '../../components/filter-bar/filter-bar.component';
 import { ModelCardComponent, ModelSummary } from '../../components/model-card/model-card.component';
 import { ModelsApiService, ModelFilters } from './api/models-api.service';
-import { ModelResponse } from './api/models.api';
+import { ModelResponse, RawModelsResponse } from './api/models.api';
 import { MatProgressBarModule }            from '@angular/material/progress-bar';
 
 
@@ -31,31 +31,35 @@ export class ModelsPageComponent {
     effect(() => {
       const f = this.filters();
       this.loading.set(true);
-      (async () => {
-        try {
-          const data = await this.api.list(f);
-          this.processData(data);
-        } catch (e) {
-          console.error(e);
-        } finally {
+      this.api.list(f).subscribe({
+        next: (resp: RawModelsResponse) => {
+          const sums = resp.list_models.map(m => ({
+            modelId:   m.model_id,
+            createdAt: new Date(m.created_at),
+            downloads:  m.downloads,
+            likes:      m.likes,
+            size:     m.size,
+          }));
+          this.viewModels.set(sums);
+  
+          this.totalCount.set(resp.total_count);
+  
           this.loading.set(false);
-        }
-      })();
+        },
+        error: () => this.loading.set(false)
+      });
     });
   }
 
-  private processData(data: any[]) {
-    const summaries: ModelSummary[] = data
-      .map(m => ({
-        fullName:   m.model_id,
-        category:   m.category,
-        // SI last_update NO es un ISO válido, ponemos un fallback:
-        lastUpdate: m.last_update && !isNaN(Date.parse(m.last_update))
-          ? new Date(m.last_update)
+  private processData(data: RawModelsResponse) {
+    const summaries: ModelSummary[] = data.list_models.map(m => ({
+        modelId:   m.model_id,
+        createdAt: m.created_at && !isNaN(Date.parse(m.created_at))
+          ? new Date(m.created_at)
           : null,
         downloads:  m.downloads,
         likes:      m.likes,
-        score:      m.score
+        size:      m.size
       }));
     this.viewModels.set(summaries);
   }
