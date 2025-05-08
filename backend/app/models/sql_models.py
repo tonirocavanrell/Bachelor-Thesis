@@ -116,10 +116,13 @@ class ModelResponse(BaseModel):
     model_id: str
     size: Optional[float]
     repository_id: int
+    downloads: Optional[int]
+    likes: Optional[int]
+    created_at: Optional[datetime]    
 
     class Config:
         from_attributes = True
-
+        
 class FilterModelResponse(BaseModel):
     total_count: int
     list_models: List[ModelResponse]
@@ -142,7 +145,7 @@ class DatasetResponse(BaseModel):
 
     class Config:
         from_attributes = True
-        
+
 class FilterDatasetResponse(BaseModel):
     total_count: int
     list_datasets: List[DatasetResponse]

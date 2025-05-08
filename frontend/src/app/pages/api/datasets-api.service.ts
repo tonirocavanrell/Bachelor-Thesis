@@ -2,22 +2,24 @@ import { Injectable }         from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, firstValueFrom }         from 'rxjs';
 import { environment } from 'src/environment/environment.prod';
-import { DatasetResponse } from './datasets.api';
+import { OtherTag, PipelineTag, SortField, SortOrder } from 'src/app/models/tags';
+import { RawDatasetResponse } from './datasets.api';
 
 export interface DatasetFilters {
-  licences?:     string[];
-  languages?:    string[];
-  libraries?:    string[];
-  tasks?:        string[];
-  task_categories?:string[];
-  other?:   string[];
+  licences?:      string[];
+  languages?:     string[];
+  libraries?:     string[];
   size_categories?: string[];
   modalities?: string[];
   tasks_ids?: string[];
   formats?: string[];
-  datasets?:     string[];
-  limit?:        number;
-  offset?:       number;
+  task_categories?: string[];
+  disciplines?: string[];
+  tasks?:         string[];
+  sortField?:     SortField;
+  sortOrder?:     SortOrder;
+  limit?:         number;
+  offset?:        number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -26,7 +28,7 @@ export class DatasetsApiService {
   
   constructor(private http: HttpClient) {}
 
-  async list(filters: DatasetFilters = {}): Promise<DatasetResponse[]> {
+  list(filters: DatasetFilters = {}): Observable<RawDatasetResponse> {
     let params = new HttpParams();
     Object.entries(filters).forEach(([key, value]) => {
       if (Array.isArray(value)) {
@@ -35,8 +37,7 @@ export class DatasetsApiService {
         params = params.set(key, value.toString());
       }
     });
-    const request$: Observable<DatasetResponse[]> =
-      this.http.get<DatasetResponse[]>(this.BASE, { params });
-    return await firstValueFrom(request$);
+  
+    return this.http.get<RawDatasetResponse>(this.BASE, { params });
   }
 }

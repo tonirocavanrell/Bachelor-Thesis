@@ -1,14 +1,15 @@
 <div class="wrapper">
   
-  <div class="body">
-    <h3>{{ model.modelId }}</h3>
-      <p class="meta">
-        <ng-container *ngIf="model.createdAt as dt">
-          Created: {{ dt | date:'short' }}
-        </ng-container>
-        • <mat-icon inline>download</mat-icon> {{ model.downloads | number }}
-        • <mat-icon inline>favorite</mat-icon> {{ model.likes | number }}
-        • <mat-icon inline>memory</mat-icon> {{ model.size | number }} bytes
-      </p>
-  </div>
+    <div class="body">
+      <h3>{{ model.modelId }}</h3>
+        <p class="meta">
+          <ng-container *ngIf="model.createdAt as dt">
+            Created: {{ dt | date:'short' }}
+          </ng-container>
+          • <mat-icon inline>download</mat-icon> {{ model.downloads | number }}
+          • <mat-icon inline>favorite</mat-icon> {{ model.likes | number }}
+          • <mat-icon inline>memory</mat-icon> {{ model.size | number }} bytes
+        </p>
+    </div>
 </div>
+  

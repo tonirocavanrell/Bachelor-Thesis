@@ -5,10 +5,11 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { TaskFilterComponent }  from '../../components/task-filter/task-filter.component';
 import { FilterBarComponent }   from '../../components/filter-bar/filter-bar.component';
 import { ModelCardComponent, ModelSummary } from '../../components/model-card/model-card.component';
-import { ModelsApiService, ModelFilters } from '../api/models-api.service';
-import { ModelResponse, RawModelsResponse  } from '../api/models.api';
+import { ModelResponse, RawModelsResponse } from '../api/models.api';
 import { MatProgressBarModule }            from '@angular/material/progress-bar';
 import { HeaderComponent } from 'src/app/components/header/header.component';
+import { ModelFilters } from '../api/models-api.service';
+import { ModelsApiService } from '../api/models-api.service';
 
 
 @Component({

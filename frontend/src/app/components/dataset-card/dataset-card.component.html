@@ -1,11 +1,11 @@
 <div class="wrapper">
   
     <div class="body">
-      <h3>{{ dataset.fullName }}</h3>
+      <h3>{{ dataset.datasetId }}</h3>
       <p class="meta">
-        <strong>{{ dataset.category }}</strong>
-        <ng-container *ngIf="dataset.lastUpdate as dt">
-          • Last Update: {{ dt | date:'short' }}
+        <strong>{{ dataset.author }}</strong>
+        <ng-container *ngIf="dataset.createdAt as dt">
+          • Created at: {{ dt | date:'short' }}
         </ng-container>
         • <mat-icon inline>download</mat-icon> {{ dataset.downloads | number }}
         • <mat-icon inline>favorite</mat-icon> {{ dataset.likes | number }}

@@ -3,9 +3,9 @@ import { CommonModule }  from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 
 export interface DatasetSummary {
-  fullName:    string;
-  category:    string;
-  lastUpdate:  Date | null;
+  datasetId:    string;
+  author:    string;
+  createdAt:  Date | null;
   downloads:   number;
   likes:       number;
 }

@@ -5,8 +5,9 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { TaskFilterComponent }  from '../../components/task-filter/task-filter.component';
 import { FilterBarComponent }   from '../../components/filter-bar/filter-bar.component';
 import { DatasetCardComponent, DatasetSummary } from '../../components/dataset-card/dataset-card.component';
-import { DatasetsApiService, DatasetFilters } from '../api/datasets-api.service';
+import { DatasetFilters, DatasetsApiService } from '../api/datasets-api.service';
 import { MatProgressBarModule }            from '@angular/material/progress-bar';
+import { RawDatasetResponse } from '../api/datasets.api';
 
 
 @Component({
@@ -30,26 +31,33 @@ export class DatasetPageComponent {
     effect(() => {
       const f = this.filters();
       this.loading.set(true);
-      (async () => {
-        try {
-          const data = await this.api.list(f);
-          this.processData(data);
-        } catch (e) {
-          console.error(e);
-        } finally {
+      this.api.list(f).subscribe({
+        next: (resp: RawDatasetResponse) => {
+          const sums = resp.list_datasets.map(m => ({
+            datasetId:   m.dataset_id,
+            createdAt: new Date(m.created_at),
+            downloads:  m.downloads,
+            likes:      m.likes,
+            author:     m.author,
+          }));
+          this.viewDatasets.set(sums);
+  
+          this.totalCount.set(resp.total_count);
+  
           this.loading.set(false);
-        }
-      })();
+        },
+        error: () => this.loading.set(false)
+      });
     });
   }
 
   private processData(data: any[]) {
     const summaries: DatasetSummary[] = data
       .map(m => ({
-        fullName:   m.dataset_id,
-        category:   m.category,
-        lastUpdate: m.last_update && !isNaN(Date.parse(m.last_update))
-          ? new Date(m.last_update)
+        datasetId:   m.dataset_id,
+        author:   m.author,
+        createdAt: m.created_at && !isNaN(Date.parse(m.created_at))
+          ? new Date(m.created_at)
           : null,
         downloads:  m.downloads,
         likes:      m.likes,
