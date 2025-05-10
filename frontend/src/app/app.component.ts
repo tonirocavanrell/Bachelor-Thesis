@@ -8,10 +8,6 @@ import { HeaderComponent } from './components/header/header.component';
   selector: 'app-root',
   imports: [CommonModule, RouterOutlet, HeaderComponent],
   templateUrl: './app.component.html',
-  styleUrl: './app.component.scss',
-  template: `
-    <h1>Hello, Standalone!</h1>
-    <router-outlet></router-outlet>
-  `
+  styleUrls: ['./app.component.scss'],
 })
 export class AppComponent {}

@@ -5,10 +5,12 @@ RUN npm install
 COPY . .
 RUN npm run build
 
-RUN mv /app/dist/frontend/browser/models/index.html /app/dist/frontend/browser/index.html
-
+# 2) serve with Nginx + SPA fallback
 FROM nginx:alpine
-
+# Replace default config
+COPY nginx.default.conf /etc/nginx/conf.d/default.conf
+# Your compiled files
 COPY --from=build /app/dist/frontend/browser /usr/share/nginx/html
+
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
