@@ -1,7 +1,9 @@
 <div class="wrapper">
   
     <div class="body">
-      <h3>{{ dataset.datasetId }}</h3>
+      <h3 (click)="openOnHuggingFace()" class="dataset-btn">
+        {{ dataset.datasetId }}
+      </h3>
       <p class="meta">
         <strong>{{ dataset.author }}</strong>
         <ng-container *ngIf="dataset.createdAt as dt">

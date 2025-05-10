@@ -142,6 +142,9 @@ class DatasetResponse(BaseModel):
     dataset_id: str
     author: Optional[str]
     repository_id: int
+    downloads: Optional[int]
+    likes: Optional[int]
+    created_at: Optional[datetime]
 
     class Config:
         from_attributes = True

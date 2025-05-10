@@ -7,7 +7,6 @@ import { FilterBarComponent }   from '../../components/filter-bar/filter-bar.com
 import { ModelCardComponent, ModelSummary } from '../../components/model-card/model-card.component';
 import { ModelResponse, RawModelsResponse } from '../api/models.api';
 import { MatProgressBarModule }            from '@angular/material/progress-bar';
-import { HeaderComponent } from 'src/app/components/header/header.component';
 import { ModelFilters } from '../api/models-api.service';
 import { ModelsApiService } from '../api/models-api.service';
 
@@ -18,7 +17,6 @@ import { ModelsApiService } from '../api/models-api.service';
   imports: [
     TaskFilterComponent, FilterBarComponent, ModelCardComponent,
     CommonModule, NgFor, MatPaginatorModule, MatProgressBarModule,
-    HeaderComponent
   ],
   templateUrl: './models-page.component.html',
   styleUrls:  ['./models-page.component.scss']

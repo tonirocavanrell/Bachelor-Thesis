@@ -19,4 +19,9 @@ export interface ModelSummary {
 })
 export class ModelCardComponent {
   @Input({ required: true }) model!: ModelSummary;
+
+  openOnHuggingFace() {
+    window.open(`https://huggingface.co/${this.model.modelId}`, '_blank', 'noopener,noreferrer');
+  }
 }
+

@@ -25,7 +25,6 @@ export class HeaderComponent {
   navLinks: NavLink[] = [
     { label: 'Models',       path: '/models' },
     { label: 'Datasets',     path: '/datasets' },
-    { label: 'Leaderboards', path: '/leaderboards' },
   ];
 
   constructor(private router: Router) {}

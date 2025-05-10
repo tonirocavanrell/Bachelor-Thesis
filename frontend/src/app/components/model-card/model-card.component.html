@@ -1,7 +1,9 @@
 <div class="wrapper">
   
     <div class="body">
-      <h3>{{ model.modelId }}</h3>
+      <h3 (click)="openOnHuggingFace()" class="model-btn">
+        {{ model.modelId }}
+      </h3>
         <p class="meta">
           <ng-container *ngIf="model.createdAt as dt">
             Created: {{ dt | date:'short' }}
@@ -12,4 +14,3 @@
         </p>
     </div>
 </div>
-  

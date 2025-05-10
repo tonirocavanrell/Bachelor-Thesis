@@ -1,27 +1,20 @@
 <header class="app-header">
+  <div class="container header-row">
+    <div class="logo" (click)="goHome()">MLAssetSelection</div>
 
-    <!-- ─── TOP ROW: logo + nav links + register/user ─── -->
-    <div class="top-bar">
-      <div class="logo" (click)="goHome()">
-        <!-- <img src="" alt="Logo" /> -->
-        <span>MLAssetSelection</span>
-      </div>
-  
+    <!-- flex spacer pushes everything after it to the far right -->
+    <div class="spacer"></div>
+
+    <div class="right-group">
       <nav class="main-nav">
-        <button
+        <a
           *ngFor="let link of navLinks"
           [routerLink]="link.path"
           routerLinkActive="active"
-          class="nav-button"
+          class="nav-link"
+          >{{ link.label }}</a
         >
-          {{ link.label }}
-        </button>
       </nav>
-  
-      <div class="user-actions">
-        <a routerLink="/register" class="register">Register</a>
-        <i class="fa fa-user-circle user-icon"></i>
-      </div>
-    </div> 
+    </div>
+  </div> 
 </header>
-  

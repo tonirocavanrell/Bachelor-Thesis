@@ -19,4 +19,8 @@ export interface DatasetSummary {
 })
 export class DatasetCardComponent {
   @Input({ required: true }) dataset!: DatasetSummary;
+
+  openOnHuggingFace() {
+    window.open(`https://huggingface.co/datasets/${this.dataset.datasetId}`, '_blank', 'noopener,noreferrer');
+  }
 }
