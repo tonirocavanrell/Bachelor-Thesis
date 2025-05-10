@@ -142,9 +142,16 @@ class DatasetResponse(BaseModel):
     dataset_id: str
     author: Optional[str]
     repository_id: int
+    downloads: Optional[int]
+    likes: Optional[int]
+    created_at: Optional[datetime]
 
     class Config:
         from_attributes = True
+
+class FilterDatasetResponse(BaseModel):
+    total_count: int
+    list_datasets: List[DatasetResponse]
         
         
 """
@@ -223,4 +230,4 @@ class SortField(str, enum.Enum):
 
 class SortOrder(str, enum.Enum):
     asc  = "asc"
-    desc = "desc"
+    desc = "desc"    

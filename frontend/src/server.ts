@@ -1,7 +1,7 @@
 import { APP_BASE_HREF } from '@angular/common';
 import { CommonEngine, isMainModule } from '@angular/ssr/node';
 import express from 'express';
-import { dirname, join, resolve } from 'node:path';
+import path, { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import bootstrap from './main.server';
 
@@ -11,6 +11,12 @@ const indexHtml = join(serverDistFolder, 'index.server.html');
 
 const app = express();
 const commonEngine = new CommonEngine();
+
+app.use(express.static(path.join(__dirname, 'browser'), { index: false }));
+app.get('*', (req, res) => {
+  // trigger Angular Universal / AnalogJS SSR
+  res.sendFile(path.join(__dirname, 'browser', 'index.html'));
+});
 
 /**
  * Example Express Rest API endpoints can be defined here.

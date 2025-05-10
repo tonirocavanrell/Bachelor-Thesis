@@ -5,9 +5,10 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { TaskFilterComponent }  from '../../components/task-filter/task-filter.component';
 import { FilterBarComponent }   from '../../components/filter-bar/filter-bar.component';
 import { ModelCardComponent, ModelSummary } from '../../components/model-card/model-card.component';
-import { ModelsApiService, ModelFilters } from './api/models-api.service';
-import { ModelResponse, RawModelsResponse } from './api/models.api';
+import { ModelResponse, RawModelsResponse } from '../api/models.api';
 import { MatProgressBarModule }            from '@angular/material/progress-bar';
+import { ModelFilters } from '../api/models-api.service';
+import { ModelsApiService } from '../api/models-api.service';
 
 
 @Component({
@@ -15,7 +16,7 @@ import { MatProgressBarModule }            from '@angular/material/progress-bar'
   standalone: true,
   imports: [
     TaskFilterComponent, FilterBarComponent, ModelCardComponent,
-    CommonModule, NgFor, MatPaginatorModule, MatProgressBarModule
+    CommonModule, NgFor, MatPaginatorModule, MatProgressBarModule,
   ],
   templateUrl: './models-page.component.html',
   styleUrls:  ['./models-page.component.scss']

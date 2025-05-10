@@ -1,0 +1,18 @@
+<div class="wrapper">
+  
+    <div class="body">
+      <h3 (click)="openOnHuggingFace()" class="dataset-btn">
+        {{ dataset.datasetId }}
+      </h3>
+      <p class="meta">
+        <strong>{{ dataset.author }}</strong>
+        <ng-container *ngIf="dataset.createdAt as dt">
+          • Created at: {{ dt | date:'short' }}
+        </ng-container>
+        • <mat-icon inline>download</mat-icon> {{ dataset.downloads | number }}
+        • <mat-icon inline>favorite</mat-icon> {{ dataset.likes | number }}
+      </p>
+    </div>
+  
+  </div>
+  

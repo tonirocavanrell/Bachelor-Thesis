@@ -11,4 +11,18 @@
     .body   { flex: 1 1 auto; }
     .score  { font-weight: 600; font-size: 1.3rem; }
 }
+
+.model-btn {
+    display: inline-block;
+    margin: 0;
+    padding: 0.1rem 0.3rem;
+    color: inherit;
+    cursor: pointer;
+    border-radius: 4px;
+    user-select: none;
+    transition: background .2s;
   
+    &:hover {
+      background: rgba(0,0,0,0.05);
+    }
+  }

@@ -1,32 +1,34 @@
 import { Injectable }         from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, firstValueFrom }         from 'rxjs';
-import { ModelResponse, RawModelsResponse }      from './models.api';
 import { environment } from 'src/environment/environment.prod';
-import { OtherTag, PipelineTag, SortField, SortOrder } from '../../../models/tags';
+import { OtherTag, PipelineTag, SortField, SortOrder } from 'src/app/models/tags';
+import { RawDatasetResponse } from './datasets.api';
 
-export interface ModelFilters {
-  regions?:       string[];
+export interface DatasetFilters {
   licences?:      string[];
   languages?:     string[];
   libraries?:     string[];
+  size_categories?: string[];
+  modalities?: string[];
+  tasks_ids?: string[];
+  formats?: string[];
+  task_categories?: string[];
+  disciplines?: string[];
   tasks?:         string[];
-  other_tags?:    OtherTag[];
-  pipeline_tags?: PipelineTag[];
   sortField?:     SortField;
   sortOrder?:     SortOrder;
-  datasets?:      string[];
   limit?:         number;
   offset?:        number;
 }
 
 @Injectable({ providedIn: 'root' })
-export class ModelsApiService {
-  private readonly BASE = `${environment.apiUrl}/filter/models`;
+export class DatasetsApiService {
+  private readonly BASE = `${environment.apiUrl}/filter/datasets`;
   
   constructor(private http: HttpClient) {}
 
-  list(filters: ModelFilters = {}): Observable<RawModelsResponse> {
+  list(filters: DatasetFilters = {}): Observable<RawDatasetResponse> {
     let params = new HttpParams();
     Object.entries(filters).forEach(([key, value]) => {
       if (Array.isArray(value)) {
@@ -36,6 +38,6 @@ export class ModelsApiService {
       }
     });
   
-    return this.http.get<RawModelsResponse>(this.BASE, { params });
+    return this.http.get<RawDatasetResponse>(this.BASE, { params });
   }
 }
