@@ -68,6 +68,16 @@ export class ModelsPageComponent {
   onFiltersChange(f: ModelFilters) {
     this.filters.set({ ...f, limit: 10, offset: 0 });
   }
+// TODO: Search by name implementation change on backend
+  // onNameSearch(name: string) {
+  //   // call your name-search endpoint
+  //   this.loading.set(true);
+  //   this.api.searchByName(name).subscribe(r => {
+  //     this.viewModels.set(r.search_results);
+  //     this.totalCount.set(r.total_count);
+  //     this.loading.set(false);
+  //   });
+  // }
 
   onTasksChange(tasks: string[]) {
     this.filters.update(cur => ({ ...cur, tasks, offset: 0 }));

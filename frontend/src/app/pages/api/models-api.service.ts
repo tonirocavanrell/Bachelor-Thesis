@@ -38,4 +38,13 @@ export class ModelsApiService {
   
     return this.http.get<RawModelsResponse>(this.BASE, { params });
   }
+// TODO: uncomment when the backend is ready
+  // searchByName(name: string, limit = 10, offset = 0): Observable<RawModelsResponse> {
+  //   const params = new HttpParams()
+  //     .set('q', name)
+  //     .set('limit', limit.toString())
+  //     .set('offset', offset.toString());
+
+  //   return this.http.get<RawModelsResponse>('/models/search', { params });
+  // }
 }

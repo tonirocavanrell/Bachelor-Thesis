@@ -1,80 +1,134 @@
-<form [formGroup]="form" class="filter-grid">
-  <!-- Regions -->
-  <mat-form-field appearance="fill">
-    <mat-label>Regions</mat-label>
-    <mat-select formControlName="regions" multiple>
-      <mat-option *ngFor="let r of regionOptions" [value]="r">{{ r }}</mat-option>
-    </mat-select>
-  </mat-form-field>
+<form [formGroup]="form" class="filter-bar">
 
-  <!-- Licences -->
-  <mat-form-field appearance="fill">
-    <mat-label>License</mat-label>
-    <mat-select formControlName="licences" multiple>
-      <mat-option *ngFor="let l of licenceOptions" [value]="l">{{ l }}</mat-option>
-    </mat-select>
-  </mat-form-field>
+  <!-- ── TOP BAR: Search + Count ────────────────────────── -->
+  <div class="top-bar">
+    <mat-form-field appearance="outline" class="ultra-compact search-field rounded">
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput formControlName="searchText" placeholder="Search by name…">
+    </mat-form-field>
+  </div>
 
-  <!-- Languages -->
-  <mat-form-field appearance="fill">
-    <mat-label>Languages</mat-label>
-    <mat-select formControlName="languages" multiple>
-      <mat-option *ngFor="let lang of languageOptions" [value]="lang">{{ lang }}</mat-option>
-    </mat-select>
-  </mat-form-field>
 
-  <!-- Libraries -->
-  <mat-form-field appearance="fill">
-    <mat-label>Libraries</mat-label>
-    <mat-select formControlName="libraries" multiple>
-      <mat-option *ngFor="let lib of libraryOptions" [value]="lib">{{ lib }}</mat-option>
-    </mat-select>
-  </mat-form-field>
+  <!-- ── GENERAL ─────────────────────────────────────────── -->
+  <fieldset class="group rounded">
+    <legend>General</legend>
 
-  <!-- Pipeline Tags -->
-  <mat-form-field appearance="fill">
-    <mat-label>Pipeline Tags</mat-label>
-    <mat-select formControlName="pipeline_tags" multiple>
-      <mat-option *ngFor="let pt of pipelineTagOptions" [value]="pt">{{ pt }}</mat-option>
-    </mat-select>
-  </mat-form-field>
+    <!-- License -->
+    <mat-form-field appearance="outline" class="field ultra-compact rounded">
+      <mat-label>License</mat-label>
+      <mat-select formControlName="licences" multiple>
+        <mat-option *ngFor="let l of licenceOptions" [value]="l">{{l}}</mat-option>
+      </mat-select>
+    </mat-form-field>
 
-  <!-- Other Tags -->
-  <mat-form-field appearance="fill">
-    <mat-label>Other Tags</mat-label>
-    <mat-select formControlName="other_tags" multiple>
-      <mat-option *ngFor="let ot of otherTagOptions" [value]="ot">{{ ot }}</mat-option>
-    </mat-select>
-  </mat-form-field>
+    <!-- Libraries -->
+    <mat-form-field appearance="outline" class="field ultra-compact rounded">
+      <mat-label>Libraries</mat-label>
+      <mat-select formControlName="libraries" multiple>
+        <mat-option *ngFor="let lib of libraryOptions" [value]="lib">{{lib}}</mat-option>
+      </mat-select>
+    </mat-form-field>
 
-  <!-- Datasets -->
-  <mat-form-field appearance="fill">
-    <mat-label>Datasets</mat-label>
-    <mat-select formControlName="datasets" multiple>
-      <mat-option *ngFor="let ds of datasetOptions" [value]="ds">{{ ds }}</mat-option>
-    </mat-select>
-  </mat-form-field>
+    <!-- Programming Language -->
+    <mat-form-field appearance="outline" class="field ultra-compact rounded">
+      <mat-label>Programming Language</mat-label>
+      <mat-select formControlName="languages" multiple>
+        <mat-option *ngFor="let lang of languageOptions" [value]="lang">{{lang}}</mat-option>
+      </mat-select>
+    </mat-form-field>
 
-  <mat-form-field appearance="fill">
-    <mat-label>Sort by</mat-label>
-    <mat-select formControlName="sort_field">
-      <mat-option *ngFor="let f of sortFieldOptions" [value]="f">
-        {{ f }}
-      </mat-option>
-    </mat-select>
-  </mat-form-field>
+    <!-- Speaking Language -->
+    <mat-form-field appearance="outline" class="field ultra-compact rounded">
+      <mat-label>Speaking Language</mat-label>
+      <mat-select formControlName="spokenLanguages" multiple>
+        <mat-option *ngFor="let sl of spokenLanguageOptions" [value]="sl">{{sl}}</mat-option>
+      </mat-select>
+    </mat-form-field>
 
-  <mat-form-field appearance="fill">
-    <mat-label>Order</mat-label>
-    <mat-select formControlName="sort_order">
-      <mat-option *ngFor="let o of sortOrderOptions" [value]="o">
-        {{ o }}
-      </mat-option>
-    </mat-select>
-  </mat-form-field>
+    <!-- Region -->
+    <mat-form-field appearance="outline" class="field ultra-compact rounded">
+      <mat-label>Region</mat-label>
+      <mat-select formControlName="regions" multiple>
+        <mat-option *ngFor="let r of regionOptions" [value]="r">{{r}}</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </fieldset>
 
-  <!-- (keep your existing date-range / slider / toggle / sort here…) -->
 
-  <span class="spacer"></span>
-  <button mat-raised-button color="primary" (click)="search()">Search</button>
+  <!-- ── RANGES ──────────────────────────────────────────── -->
+  <fieldset class="group rounded">
+    <legend>Ranges</legend>
+
+    <!-- Created Between -->
+    <mat-form-field appearance="outline" class="field ultra-compact date-pill rounded" formGroupName="createdRange">
+      <mat-label>Created Between</mat-label>
+      <mat-date-range-input [rangePicker]="createdPicker">
+        <input matStartDate formControlName="start" placeholder="Start">
+        <input matEndDate   formControlName="end"   placeholder="End">
+      </mat-date-range-input>
+      <mat-datepicker-toggle matSuffix [for]="createdPicker"></mat-datepicker-toggle>
+      <mat-date-range-picker #createdPicker></mat-date-range-picker>
+    </mat-form-field>
+
+    <!-- Downloads (min) -->
+    <mat-form-field appearance="outline" class="field ultra-compact rounded">
+      <mat-label>Downloads (min)</mat-label>
+      <input matInput type="number" formControlName="minDownloads" placeholder="0">
+    </mat-form-field>
+
+    <!-- Downloads (max) -->
+    <mat-form-field appearance="outline" class="field ultra-compact rounded">
+      <mat-label>Downloads (max)</mat-label>
+      <input matInput type="number" formControlName="maxDownloads" placeholder="∞">
+    </mat-form-field>
+
+    <!-- Likes (min) -->
+    <mat-form-field appearance="outline" class="field ultra-compact rounded">
+      <mat-label>Likes (min)</mat-label>
+      <input matInput type="number" formControlName="minLikes" placeholder="0">
+    </mat-form-field>
+
+    <!-- Likes (max) -->
+    <mat-form-field appearance="outline" class="field ultra-compact rounded">
+      <mat-label>Likes (max)</mat-label>
+      <input matInput type="number" formControlName="maxLikes" placeholder="∞">
+    </mat-form-field>
+  </fieldset>
+
+
+  <!-- ── BOTTOM ROW: Model Tasks + Sorting ───────────────── -->
+  <div class="bottom-row">
+    <fieldset class="group model-tasks-group rounded">
+      <legend>Model Tasks</legend>
+      <mat-form-field appearance="outline" class="field ultra-compact rounded">
+        <mat-label>Pipeline Tags</mat-label>
+        <mat-select formControlName="pipeline_tags" multiple>
+          <mat-option *ngFor="let pt of pipelineTagOptions" [value]="pt">{{pt}}</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </fieldset>
+
+    <fieldset class="group sort-group rounded">
+      <legend>Sorting</legend>
+      <mat-form-field appearance="outline" class="field ultra-compact small rounded">
+        <mat-label>Sort by</mat-label>
+        <mat-select formControlName="sort_field">
+          <mat-option *ngFor="let f of sortFieldOptions" [value]="f">{{f}}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="field ultra-compact small rounded">
+        <mat-label>Order</mat-label>
+        <mat-select formControlName="sort_order">
+          <mat-option *ngFor="let o of sortOrderOptions" [value]="o">{{o}}</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </fieldset>
+  </div>
+
+  <div class="actions">
+    <button mat-raised-button color="primary" class="search-btn" (click)="search()">
+      Search
+    </button>
+  </div>
+
 </form>

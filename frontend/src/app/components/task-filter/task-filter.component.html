@@ -1,7 +1,7 @@
 <mat-form-field appearance="outline" class="search-field">
-    <mat-icon matPrefix>search</mat-icon>
-    <input matInput placeholder="Search task by name…" [(ngModel)]="query" />
-  </mat-form-field>
+  <mat-icon matPrefix>search</mat-icon>
+  <input matInput placeholder="Search task by name…" [(ngModel)]="query" />
+</mat-form-field>
   
   <div *ngFor="let group of taskGroups" class="group">
     <h3>{{ group.name }}</h3>
