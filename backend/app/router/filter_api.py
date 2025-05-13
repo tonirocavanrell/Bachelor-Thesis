@@ -1,25 +1,24 @@
-
-
-
-from datetime import datetime, time
+from datetime import datetime
 import logging
 from typing import List, Optional
-from sqlalchemy import asc, distinct, exists, func, desc
+from sqlalchemy import asc, exists, func, desc
 from sqlmodel import select
 from fastapi import APIRouter, Query, status
 from sqlalchemy.orm import aliased
 
 from app.config import Settings, get_settings
-from app.models.sql_models import Dataset, DatasetResponse, FilterDatasetResponse, FilterModelResponse, Model, ModelResponse, OtherTag, PipelineTag, Repository, RepositoryTagLink, RepositoryTaskLink, SortField, SortOrder, Tag, Task
+from app.models.sql_models import DatasetResponse, FilterDatasetResponse, FilterModelResponse, Model, ModelResponse, OtherTag, PipelineTag, Repository, RepositoryTagLink, RepositoryTaskLink, SortField, SortOrder, Tag, Task
 
 from app.db import db
-
+from app.crud import repository_crud
 
 log = logging.getLogger('uvicorn')
 
 settings: Settings = get_settings()
 router = APIRouter(prefix="/filter", tags=["Filter"])
 
+
+# TODO: Update the filter functions to use the new repository_crud functions
 @router.get("/models", status_code=status.HTTP_200_OK)
 async def filter_models(
     regions: Optional[List[str]] = Query(None),
@@ -281,10 +280,7 @@ async def filter_datasets(
     repo_tag_link_alias_7 = aliased(RepositoryTagLink)
     repo_tag_link_alias_8 = aliased(RepositoryTagLink)
     repo_tag_link_alias_9 = aliased(RepositoryTagLink)
-    
-    # ALIAS REPOTASKLINK
-    repo_task_link_alias_1 = aliased(RepositoryTaskLink)
-    
+        
     # ALIAS TAG
     tag_alias_1 = aliased(Tag)
     tag_alias_2 = aliased(Tag)
@@ -295,195 +291,67 @@ async def filter_datasets(
     tag_alias_7 = aliased(Tag)
     tag_alias_8 = aliased(Tag)
     tag_alias_9 = aliased(Tag)
-    
-    # ALIAS TASK
-    task_alias_1 = aliased(Task)
-    
+        
     # Base query for datasets
-    query = select(Dataset.repository_id, Dataset.dataset_id, Dataset.author,
-                   Repository.downloads, Repository.likes, Repository.created_at).join(Repository).where(Repository.repository_type == "dataset")
+    query = repository_crud.get_dataset_query_base()
     
+    # TODO: Update the filter functions to use the new repository_crud function for range filtering
     # Filter by date range
-    if date_min is not None:
-        dt_start = date_min.replace(hour=00, minute=00, second=00, microsecond=000000)
-        query = query.where(Repository.created_at >= dt_start)
-    if date_max is not None:
-        dt_end = date_max.replace(hour=23, minute=59, second=59, microsecond=999999)
-        query = query.where(Repository.created_at <= dt_end)
+    query = repository_crud.filter_by_date(date_max, date_min)
     
     # Filter by download range
-    if downloads_min is not None:
-        query = query.where(Repository.downloads >= downloads_min)
-    if downloads_max is not None:
-        query = query.where(Repository.downloads <= downloads_max)
+    query = repository_crud.filter_by_downloads(downloads_max, downloads_min)
 
     # Filter by likes range
-    if likes_min is not None:
-        query = query.where(Repository.likes >= likes_min)
-    if likes_max is not None:
-        query = query.where(Repository.likes <= likes_max)
+    query = repository_crud.filter_by_likes(likes_max, likes_min)
     
     # Filter by disciplines
     if disciplines:
-        for discipline in disciplines:
-            subq = (
-                select(1)
-                .select_from(repo_tag_link_alias_1)
-                .join(tag_alias_1, tag_alias_1.id == repo_tag_link_alias_1.tag_id)
-                .where(
-                    repo_tag_link_alias_1.repository_id == Repository.repository_id,
-                    tag_alias_1.category_name == "other",
-                    tag_alias_1.value == discipline,
-                    tag_alias_1.tag_type == "dataset"
-                )
-            )
-            query = query.where(exists(subq))
+        query = repository_crud.filter_by(repo_tag_link_alias_1, tag_alias_1, 'dataset', 'other', disciplines, query)
     
     # Filter by license
     if licences:
-        subq = (
-            select(1)
-            .select_from(repo_tag_link_alias_2)
-            .join(tag_alias_2, tag_alias_2.id == repo_tag_link_alias_2.tag_id)
-            .where(
-                repo_tag_link_alias_2.repository_id == Repository.repository_id,
-                tag_alias_2.category_name == "license",
-                tag_alias_2.value == license,
-                tag_alias_2.tag_type == "dataset"
-            )
-        )
-        query = query.where(exists(subq))
+        query = repository_crud.filter_by(repo_tag_link_alias_2, tag_alias_2, 'dataset', 'license', licences, query)
     
     # Filter by language
     if languages:
-        for language in languages:
-            subq = (
-                select(1)
-                .select_from(repo_tag_link_alias_3)
-                .join(tag_alias_3, tag_alias_3.id == repo_tag_link_alias_3.tag_id)
-                .where(
-                    repo_tag_link_alias_3.repository_id == Repository.repository_id,
-                    tag_alias_3.category_name == "language",
-                    tag_alias_3.value == language,
-                    tag_alias_3.tag_type == "dataset"
-                )
-            )
-            query = query.where(exists(subq))
+        query = repository_crud.filter_by(repo_tag_link_alias_3, tag_alias_3, 'dataset', 'language', languages, query)
         
     # Filter by libraries
     if libraries:
-        for library in libraries:
-            subq = (
-                select(1)
-                .select_from(repo_tag_link_alias_4)
-                .join(tag_alias_4, tag_alias_4.id == repo_tag_link_alias_4.tag_id)
-                .where(
-                    repo_tag_link_alias_4.repository_id == Repository.repository_id,
-                    tag_alias_4.category_name == "library",
-                    tag_alias_4.value == library,
-                    tag_alias_4.tag_type == "dataset"
-                )
-            )
-            query = query.where(exists(subq))
+        query = repository_crud.filter_by(repo_tag_link_alias_4, tag_alias_4, 'dataset', 'library', libraries, query)
     
     # Filter by task categories
     if task_categories:
-        for task_cat in task_categories:
-            sub = (
-                select(1)
-                .select_from(repo_tag_link_alias_5)
-                .join(tag_alias_5, tag_alias_5.id == repo_tag_link_alias_5.tag_id)
-                .where(
-                    repo_tag_link_alias_5.repository_id == Repository.repository_id,
-                    tag_alias_5.category_name == "task_categories",
-                    tag_alias_5.value == task_cat,
-                    tag_alias_5.tag_type == "dataset"
-                )
-            )
-            query = query.where(exists(sub))
+        query = repository_crud.filter_by(repo_tag_link_alias_5, tag_alias_5, 'dataset', 'task_categories', task_categories, query)
     
     # Filter by size category
     if size_categories:
-        for size_category in size_categories:
-            sub = (
-                select(1)
-                .select_from(repo_tag_link_alias_6)
-                .join(tag_alias_6, tag_alias_6.id == repo_tag_link_alias_6.tag_id)
-                .where(
-                    repo_tag_link_alias_6.repository_id == Repository.repository_id,
-                    tag_alias_6.category_name == "size_categories",
-                    tag_alias_6.value == size_category,
-                    tag_alias_6.tag_type == "dataset"
-                )
-            )
-            query = query.where(exists(sub))
+        query = repository_crud.filter_by(repo_tag_link_alias_6, tag_alias_6, 'dataset', 'size_categories', size_categories, query)
     
     # Filter by modalities
     if modalities:
-        for modality in modalities:
-            sub = (
-                select(1)
-                .select_from(repo_tag_link_alias_7)
-                .join(tag_alias_7, tag_alias_7.id == repo_tag_link_alias_7.tag_id)
-                .where(
-                    repo_tag_link_alias_7.repository_id == Repository.repository_id,
-                    tag_alias_7.category_name == "modality",
-                    tag_alias_7.value == modality,
-                    tag_alias_7.tag_type == "dataset"
-                )
-            )
-            query = query.where(exists(sub))
+        query = repository_crud.filter_by(repo_tag_link_alias_7, tag_alias_7, 'dataset', 'modality', modalities, query)
     
     # Filter by formats
     if formats:
-        for format in formats:
-            sub = (
-                select(1)
-                .select_from(repo_tag_link_alias_8)
-                .join(tag_alias_8, tag_alias_8.id == repo_tag_link_alias_8.tag_id)
-                .where(
-                    repo_tag_link_alias_8.repository_id == Repository.repository_id,
-                    tag_alias_8.category_name == "format",
-                    tag_alias_8.value == format,
-                    tag_alias_8.tag_type == "dataset"
-                )
-            )
-            query = query.where(exists(sub))
+        query = repository_crud.filter_by(repo_tag_link_alias_8, tag_alias_8, 'dataset', 'format', formats, query)
     
     # Filter by tasks_ids
     if tasks_ids:
-        for task_id in tasks_ids:
-            sub = (
-                select(1)
-                .select_from(repo_tag_link_alias_9)
-                .join(tag_alias_9, tag_alias_9.id == repo_tag_link_alias_9.tag_id)
-                .where(
-                    repo_tag_link_alias_9.repository_id == Repository.repository_id,
-                    tag_alias_9.category_name == "tasks_ids",
-                    tag_alias_9.value == task_id,
-                    tag_alias_9.tag_type == "dataset"
-                )
-            )
-            query = query.where(exists(sub))
+        query = repository_crud.filter_by(repo_tag_link_alias_9, tag_alias_9, 'dataset', 'tasks_ids', tasks_ids, query)
     
     # Filter by tasks
     if tasks:
-        for task_name in tasks:
-            subq = (
-                select(1)
-                .select_from(repo_task_link_alias_1)
-                .join(task_alias_1, task_alias_1.task_id == repo_task_link_alias_1.task_id)
-                .where(
-                    repo_task_link_alias_1.repository_id == Repository.repository_id,
-                    task_alias_1.name == task_name
-                )
-            )
-            query = query.where(exists(subq))
+        query = repository_crud.filter_by_tasks(tasks, query)
     
+    
+    # TODO: Add crud functions to count the total number of rows
     count_query = select(func.count()).select_from(query.subquery())
     total_count_res = await db.session.execute(count_query)
     total_count = total_count_res.scalar()
     
+    # TODO: Add crud functions to get the order by
     column = getattr(Repository, sort_field.value)
     query = query.order_by( asc(column) if sort_order == SortOrder.asc else desc(column) )
         
