@@ -1,0 +1,153 @@
+<form [formGroup]="form" class="filter-bar">
+
+  <!-- ── TOP BAR: Search + Count ────────────────────────── -->
+  <div class="top-bar">
+    <mat-form-field appearance="outline" class="ultra-compact search-field rounded">
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput formControlName="searchText" placeholder="Search by name…">
+    </mat-form-field>
+  </div>
+
+  <!-- ── GENERAL ─────────────────────────────────────────── -->
+  <fieldset class="group rounded">
+    <legend>General</legend>
+
+    <!-- License -->
+    <mat-form-field appearance="outline" class="field ultra-compact rounded">
+      <mat-label>License</mat-label>
+      <mat-select formControlName="licences" multiple>
+        <mat-option *ngFor="let l of licenceOptions" [value]="l">{{ l }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Libraries -->
+    <mat-form-field appearance="outline" class="field ultra-compact rounded">
+      <mat-label>Libraries</mat-label>
+      <mat-select formControlName="libraries" multiple>
+        <mat-option *ngFor="let lib of libraryOptions" [value]="lib">{{ lib }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Programming Language -->
+    <mat-form-field appearance="outline" class="field ultra-compact rounded">
+      <mat-label>Programming Language</mat-label>
+      <mat-select formControlName="languages" multiple>
+        <mat-option *ngFor="let lang of languageOptions" [value]="lang">{{ lang }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Disciplines -->
+    <mat-form-field appearance="outline" class="field ultra-compact rounded">
+      <mat-label>Disciplines</mat-label>
+      <mat-select formControlName="disciplines" multiple>
+        <mat-option *ngFor="let d of disciplineOptions" [value]="d">{{ d }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Task Categories -->
+    <mat-form-field appearance="outline" class="field ultra-compact rounded">
+      <mat-label>Task Categories</mat-label>
+      <mat-select formControlName="task_categories" multiple>
+        <mat-option *ngFor="let tc of taskCategoryOptions" [value]="tc">{{ tc }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Size Categories -->
+    <mat-form-field appearance="outline" class="field ultra-compact rounded">
+      <mat-label>Size Categories</mat-label>
+      <mat-select formControlName="size_categories" multiple>
+        <mat-option *ngFor="let sc of sizeCategoryOptions" [value]="sc">{{ sc }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Modalities -->
+    <mat-form-field appearance="outline" class="field ultra-compact rounded">
+      <mat-label>Modalities</mat-label>
+      <mat-select formControlName="modalities" multiple>
+        <mat-option *ngFor="let m of modalityOptions" [value]="m">{{ m }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Formats -->
+    <mat-form-field appearance="outline" class="field ultra-compact rounded">
+      <mat-label>Formats</mat-label>
+      <mat-select formControlName="formats" multiple>
+        <mat-option *ngFor="let f of formatOptions" [value]="f">{{ f }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <!-- Dataset IDs -->
+    <mat-form-field appearance="outline" class="field ultra-compact rounded">
+      <mat-label>Dataset IDs</mat-label>
+      <mat-select formControlName="tasks_ids" multiple>
+        <mat-option *ngFor="let id of datasetIdOptions" [value]="id">{{ id }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+  </fieldset>
+
+  <!-- ── RANGES ──────────────────────────────────────────── -->
+  <fieldset class="group rounded">
+    <legend>Ranges</legend>
+
+    <!-- Created Between -->
+    <mat-form-field appearance="outline" class="field ultra-compact date-pill rounded" formGroupName="createdRange">
+      <mat-label>Created Between</mat-label>
+      <mat-date-range-input [rangePicker]="createdPicker">
+        <input matStartDate formControlName="start" placeholder="Start">
+        <input matEndDate formControlName="end" placeholder="End">
+      </mat-date-range-input>
+      <mat-datepicker-toggle matSuffix [for]="createdPicker"></mat-datepicker-toggle>
+      <mat-date-range-picker #createdPicker></mat-date-range-picker>
+    </mat-form-field>
+
+    <!-- Downloads (min) -->
+    <mat-form-field appearance="outline" class="field ultra-compact rounded">
+      <mat-label>Downloads (min)</mat-label>
+      <input matInput type="number" formControlName="minDownloads" placeholder="0">
+    </mat-form-field>
+
+    <!-- Downloads (max) -->
+    <mat-form-field appearance="outline" class="field ultra-compact rounded">
+      <mat-label>Downloads (max)</mat-label>
+      <input matInput type="number" formControlName="maxDownloads" placeholder="∞">
+    </mat-form-field>
+
+    <!-- Likes (min) -->
+    <mat-form-field appearance="outline" class="field ultra-compact rounded">
+      <mat-label>Likes (min)</mat-label>
+      <input matInput type="number" formControlName="minLikes" placeholder="0">
+    </mat-form-field>
+
+    <!-- Likes (max) -->
+    <mat-form-field appearance="outline" class="field ultra-compact rounded">
+      <mat-label>Likes (max)</mat-label>
+      <input matInput type="number" formControlName="maxLikes" placeholder="∞">
+    </mat-form-field>
+  </fieldset>
+
+  <!-- ── BOTTOM ROW: Sorting + Pagination ───────────────── -->
+  <div class="bottom-row">
+    <fieldset class="group sort-group rounded">
+      <legend>Sorting</legend>
+      <mat-form-field appearance="outline" class="field ultra-compact small rounded">
+        <mat-label>Sort by</mat-label>
+        <mat-select formControlName="sort_field">
+          <mat-option *ngFor="let f of sortFieldOptions" [value]="f">{{ f }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" class="field ultra-compact small rounded">
+        <mat-label>Order</mat-label>
+        <mat-select formControlName="sort_order">
+          <mat-option *ngFor="let o of sortOrderOptions" [value]="o">{{ o }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </fieldset>
+  </div>
+
+  <div class="actions">
+    <button mat-raised-button color="primary" class="search-btn" (click)="search()">
+      Search
+    </button>
+  </div>
+</form>

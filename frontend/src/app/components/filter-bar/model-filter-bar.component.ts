@@ -41,7 +41,7 @@ interface FilterFormValue {
 }
 
 @Component({
-  selector: 'app-filter-bar',
+  selector: 'app-model-filter-bar',
   standalone: true,
   imports: [
     CommonModule,
@@ -54,10 +54,10 @@ interface FilterFormValue {
     MatIconModule,
     MatButtonModule,
   ],
-  templateUrl: './filter-bar.component.html',
+  templateUrl: './model-filter-bar.component.html',
   styleUrls: ['./filter-bar.component.scss']
 })
-export class FilterBarComponent {
+export class ModelFilterBarComponent {
   private fb = inject(FormBuilder);
 
   @Output() filtersChange = new EventEmitter<FilterFormValue>();

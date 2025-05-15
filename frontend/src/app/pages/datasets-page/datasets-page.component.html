@@ -8,7 +8,8 @@
   </aside>
 
   <section class="content">
-    <app-filter-bar (filtersChange)="onFiltersChange($event)"></app-filter-bar>
+    <h1 class="title">Datasets</h1>
+    <app-dataset-filter-bar (filtersChange)="onFiltersChange($event)"></app-dataset-filter-bar>
 
     <!-- render our mapped DatasetSummary objects -->
     <app-dataset-card

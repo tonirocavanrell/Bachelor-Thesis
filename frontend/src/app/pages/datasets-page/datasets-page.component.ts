@@ -3,7 +3,7 @@ import { NgFor, CommonModule } from '@angular/common';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 
 import { TaskFilterComponent }  from '../../components/task-filter/task-filter.component';
-import { FilterBarComponent }   from '../../components/filter-bar/filter-bar.component';
+import { DatasetFilterBarComponent }   from '../../components/filter-bar/dataset-filter-bar.component';
 import { DatasetCardComponent, DatasetSummary } from '../../components/dataset-card/dataset-card.component';
 import { DatasetFilters, DatasetsApiService } from '../api/datasets-api.service';
 import { MatProgressBarModule }            from '@angular/material/progress-bar';
@@ -14,7 +14,7 @@ import { RawDatasetResponse } from '../api/datasets.api';
   selector: 'app-datasets-page',
   standalone: true,
   imports: [
-    TaskFilterComponent, FilterBarComponent, DatasetCardComponent,
+    TaskFilterComponent, DatasetFilterBarComponent, DatasetCardComponent,
     CommonModule, NgFor, MatPaginatorModule, MatProgressBarModule
   ],
   templateUrl: './datasets-page.component.html',
