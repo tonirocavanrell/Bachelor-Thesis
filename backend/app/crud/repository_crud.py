@@ -1,9 +1,8 @@
-from datetime import datetime, time
+from datetime import datetime
 import logging
 from typing import List, Optional
-from sqlalchemy import asc, distinct, exists, func, desc
-from sqlmodel import select
-from fastapi import APIRouter, Query, status
+from sqlalchemy import exists
+from sqlmodel import asc, desc, func, select
 from sqlalchemy.orm import aliased
 
 from app.config import Settings, get_settings
@@ -19,6 +18,12 @@ def get_dataset_query_base():
     return (select(Dataset.repository_id, Dataset.dataset_id, Dataset.author,
                    Repository.downloads, Repository.likes, Repository.created_at).join(Repository).where(Repository.repository_type == "dataset"))
 
+
+def get_models_query_base():
+    return (select(Model.repository_id, Model.model_id, Model.size,
+                   Repository.downloads, Repository.likes, Repository.created_at).join(Repository).where(Repository.repository_type == "model"))
+    
+
 def filter_range(
     query: select,
     field: str,
@@ -26,15 +31,16 @@ def filter_range(
     max_value: Optional[float] = None
 ):
     if min_value is not None:
-        query = query.where(getattr(Dataset, field) >= min_value)
+        query = query.where(getattr(Repository, field) >= min_value)
     if max_value is not None:
-        query = query.where(getattr(Dataset, field) <= max_value)
+        query = query.where(getattr(Repository, field) <= max_value)
         
     return query
 
 def filter_by_date(
+    query: select,
+    date_min: Optional[datetime] = None,
     date_max: Optional[datetime] = None,
-    date_min: Optional[datetime] = None
 ):
     if date_min is not None:
         dt_start = date_min.replace(hour=00, minute=00, second=00, microsecond=000000)
@@ -42,30 +48,6 @@ def filter_by_date(
     if date_max is not None:
         dt_end = date_max.replace(hour=23, minute=59, second=59, microsecond=999999)
         query = query.where(Repository.created_at <= dt_end)
-        
-    return query
-
-
-def filter_by_downloads(
-    downloads_max: Optional[int] = None,
-    downloads_min: Optional[int] = None
-):
-    if downloads_min is not None:
-        query = query.where(Repository.downloads >= downloads_min)
-    if downloads_max is not None:
-        query = query.where(Repository.downloads <= downloads_max)
-        
-    return query
-
-
-def filter_by_likes(
-    likes_max: Optional[int] = None,
-    likes_min: Optional[int] = None
-):
-    if likes_min is not None:
-        query = query.where(Repository.likes >= likes_min)
-    if likes_max is not None:
-        query = query.where(Repository.likes <= likes_max)
         
     return query
 
@@ -113,3 +95,28 @@ def filter_by_tasks(
             query = query.where(exists(subq))
             
     return query
+
+async def get_total_count(
+    query: select,
+):
+    count_query = select(func.count()).select_from(query.subquery())
+    result = await db.session.execute(count_query)
+    total_count = result.scalar()
+    
+    return total_count
+
+async def get_sorted_results(
+    query: select,
+    sort_field: SortField,
+    sort_order: SortOrder,
+    offset: int,
+    limit: int,
+):
+    column = getattr(Repository, sort_field.value)
+    query = query.order_by( asc(column) if sort_order == SortOrder.asc else desc(column) )
+        
+    result = await db.session.execute(query.offset(offset).limit(limit))
+    
+    rows = result.mappings().all()
+    
+    return rows

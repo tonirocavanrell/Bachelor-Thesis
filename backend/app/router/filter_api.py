@@ -18,7 +18,6 @@ settings: Settings = get_settings()
 router = APIRouter(prefix="/filter", tags=["Filter"])
 
 
-# TODO: Update the filter functions to use the new repository_crud functions
 @router.get("/models", status_code=status.HTTP_200_OK)
 async def filter_models(
     regions: Optional[List[str]] = Query(None),
@@ -56,10 +55,7 @@ async def filter_models(
     repo_tag_link_alias_5 = aliased(RepositoryTagLink)
     repo_tag_link_alias_6 = aliased(RepositoryTagLink)
     repo_tag_link_alias_7 = aliased(RepositoryTagLink)
-    
-    # ALIAS REPOTASKLINK
-    repo_task_link_alias_1 = aliased(RepositoryTaskLink)
-    
+        
     # ALIAS TAG
     tag_alias_1 = aliased(Tag)
     tag_alias_2 = aliased(Tag)
@@ -68,168 +64,54 @@ async def filter_models(
     tag_alias_5 = aliased(Tag)
     tag_alias_6 = aliased(Tag)
     tag_alias_7 = aliased(Tag)
-    
-    # ALIAS TASK
-    task_alias_1 = aliased(Task)
-    
-    query = select(Model.repository_id, Model.model_id, Model.size,
-                   Repository.downloads, Repository.likes, Repository.created_at).join(Repository).where(Repository.repository_type == "model")
+        
+    # Base query for models
+    query = repository_crud.get_models_query_base()
     
     # Filter by date range
-    if date_min is not None:
-        dt_start = date_min.replace(hour=00, minute=00, second=00, microsecond=000000)
-        query = query.where(Repository.created_at >= dt_start)
-    if date_max is not None:
-        dt_end = date_max.replace(hour=23, minute=59, second=59, microsecond=999999)
-        query = query.where(Repository.created_at <= dt_end)
+    query = repository_crud.filter_by_date(query, date_min, date_max)
     
     # Filter by download range
-    if downloads_min is not None:
-        query = query.where(Repository.downloads >= downloads_min)
-    if downloads_max is not None:
-        query = query.where(Repository.downloads <= downloads_max)
+    query = repository_crud.filter_range(query, "downloads", downloads_min, downloads_max)
 
     # Filter by likes range
-    if likes_min is not None:
-        query = query.where(Repository.likes >= likes_min)
-    if likes_max is not None:
-        query = query.where(Repository.likes <= likes_max)
+    query = repository_crud.filter_range(query, "likes", likes_min, likes_max)
     
     # Filter by regions
     if regions:
-        for region in regions:
-            subq = (
-                select(1)
-                .select_from(repo_tag_link_alias_1)
-                .join(tag_alias_1, tag_alias_1.id == repo_tag_link_alias_1.tag_id)
-                .where(
-                    repo_tag_link_alias_1.repository_id == Repository.repository_id,
-                    tag_alias_1.category_name == "region",
-                    tag_alias_1.value == region,
-                    tag_alias_1.tag_type == "model"
-                )
-            )
-            query = query.where(exists(subq))
+        query = repository_crud.filter_by(repo_tag_link_alias_1, tag_alias_1, 'model', 'region', regions, query)
     
     # Filter by license
     if licences:
-        subq = (
-            select(1)
-            .select_from(repo_tag_link_alias_2)
-            .join(tag_alias_2, tag_alias_2.id == repo_tag_link_alias_2.tag_id)
-            .where(
-                repo_tag_link_alias_2.repository_id == Repository.repository_id,
-                tag_alias_2.category_name == "license",
-                tag_alias_2.value == license,
-                tag_alias_2.tag_type == "model"
-            )
-        )
-        query = query.where(exists(subq))
+        query = repository_crud.filter_by(repo_tag_link_alias_2, tag_alias_2, 'model', 'license', licences, query)
     
     # Filter by language
     if languages:
-        for language in languages:
-            subq = (
-                select(1)
-                .select_from(repo_tag_link_alias_3)
-                .join(tag_alias_3, tag_alias_3.id == repo_tag_link_alias_3.tag_id)
-                .where(
-                    repo_tag_link_alias_3.repository_id == Repository.repository_id,
-                    tag_alias_3.category_name == "language",
-                    tag_alias_3.value == language,
-                    tag_alias_3.tag_type == "model"
-                )
-            )
-            query = query.where(exists(subq))
+        query = repository_crud.filter_by(repo_tag_link_alias_3, tag_alias_3, 'model', 'language', languages, query)
         
     # Filter by libraries
     if libraries:
-        for library in libraries:
-            subq = (
-                select(1)
-                .select_from(repo_tag_link_alias_4)
-                .join(tag_alias_4, tag_alias_4.id == repo_tag_link_alias_4.tag_id)
-                .where(
-                    repo_tag_link_alias_4.repository_id == Repository.repository_id,
-                    tag_alias_4.category_name == "library",
-                    tag_alias_4.value == library,
-                    tag_alias_4.tag_type == "model"
-                )
-            )
-            query = query.where(exists(subq))
+        query = repository_crud.filter_by(repo_tag_link_alias_4, tag_alias_4, 'model', 'library', libraries, query)
     
     # Filter by pipeline tags
     if pipeline_tags:
-        for ptag in pipeline_tags:
-            sub = (
-                select(1)
-                .select_from(repo_tag_link_alias_5)
-                .join(tag_alias_5, tag_alias_5.id == repo_tag_link_alias_5.tag_id)
-                .where(
-                    repo_tag_link_alias_5.repository_id == Repository.repository_id,
-                    tag_alias_5.category_name == "pipeline_tag",
-                    tag_alias_5.value == ptag.value,
-                    tag_alias_5.tag_type == "model"
-                )
-            )
-            query = query.where(exists(sub))
+        query = repository_crud.filter_by(repo_tag_link_alias_5, tag_alias_5, 'model', 'pipeline_tag', pipeline_tags, query)
     
     # Filter by other tags
     if other_tags:
-        for otag in other_tags:
-            sub = (
-                select(1)
-                .select_from(repo_tag_link_alias_6)
-                .join(tag_alias_6, tag_alias_6.id == repo_tag_link_alias_6.tag_id)
-                .where(
-                    repo_tag_link_alias_6.repository_id == Repository.repository_id,
-                    tag_alias_6.category_name == "other",
-                    tag_alias_6.value == otag.value,
-                    tag_alias_6.tag_type == "model"
-                )
-            )
-            query = query.where(exists(sub))
+        query = repository_crud.filter_by(repo_tag_link_alias_6, tag_alias_6, 'model', 'other', other_tags, query)
     
     # Filter by datasets
     if datasets:
-        for dname in datasets:
-            sub = (
-                select(1)
-                .select_from(repo_tag_link_alias_7)          # or RepositoryDatasetLink
-                .join(tag_alias_7, tag_alias_7.id == repo_tag_link_alias_7.tag_id)
-                .where(
-                    repo_tag_link_alias_7.repository_id == Repository.repository_id,
-                    tag_alias_7.category_name == "dataset",
-                    tag_alias_7.value == dname,
-                    tag_alias_7.tag_type == "model"
-                )
-            )
-            query = query.where(exists(sub))
+        query = repository_crud.filter_by(repo_tag_link_alias_7, tag_alias_7, 'model', 'dataset', datasets, query)
     
     # Filter by tasks
     if tasks:
-        for task_name in tasks:
-            subq = (
-                select(1)
-                .select_from(repo_task_link_alias_1)
-                .join(task_alias_1, task_alias_1.task_id == repo_task_link_alias_1.task_id)
-                .where(
-                    repo_task_link_alias_1.repository_id == Repository.repository_id,
-                    task_alias_1.name == task_name
-                )
-            )
-            query = query.where(exists(subq))
+        query = repository_crud.filter_by_tasks(tasks, query)
     
-    count_query = select(func.count()).select_from(query.subquery())
-    total_count_res = await db.session.execute(count_query)
-    total_count = total_count_res.scalar()
-    
-    column = getattr(Repository, sort_field.value)
-    query = query.order_by( asc(column) if sort_order == SortOrder.asc else desc(column) )
+    total_count = await repository_crud.get_total_count(query)
         
-    result = await db.session.execute(query.offset(offset).limit(limit))
-    
-    rows = result.mappings().all()
+    rows = await repository_crud.get_sorted_results(query, sort_field, sort_order, offset, limit)
     
     result_models = FilterModelResponse(
         total_count=total_count,
@@ -295,15 +177,14 @@ async def filter_datasets(
     # Base query for datasets
     query = repository_crud.get_dataset_query_base()
     
-    # TODO: Update the filter functions to use the new repository_crud function for range filtering
     # Filter by date range
-    query = repository_crud.filter_by_date(date_max, date_min)
+    query = repository_crud.filter_by_date(query, date_min, date_max)
     
     # Filter by download range
-    query = repository_crud.filter_by_downloads(downloads_max, downloads_min)
+    query = repository_crud.filter_range(query, "downloads", downloads_min, downloads_max)
 
     # Filter by likes range
-    query = repository_crud.filter_by_likes(likes_max, likes_min)
+    query = repository_crud.filter_range(query, "likes", likes_min, likes_max)
     
     # Filter by disciplines
     if disciplines:
@@ -346,18 +227,9 @@ async def filter_datasets(
         query = repository_crud.filter_by_tasks(tasks, query)
     
     
-    # TODO: Add crud functions to count the total number of rows
-    count_query = select(func.count()).select_from(query.subquery())
-    total_count_res = await db.session.execute(count_query)
-    total_count = total_count_res.scalar()
-    
-    # TODO: Add crud functions to get the order by
-    column = getattr(Repository, sort_field.value)
-    query = query.order_by( asc(column) if sort_order == SortOrder.asc else desc(column) )
+    total_count = await repository_crud.get_total_count(query)
         
-    result = await db.session.execute(query.offset(offset).limit(limit))
-    
-    rows = result.mappings().all()
+    rows = await repository_crud.get_sorted_results(query, sort_field, sort_order, offset, limit)
     
     result_models = FilterDatasetResponse(
         total_count=total_count,
