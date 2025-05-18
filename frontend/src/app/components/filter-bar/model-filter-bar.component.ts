@@ -1,5 +1,5 @@
-import { Component, Output, EventEmitter, inject } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Component, Output, EventEmitter, inject, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 
 // Angular Material modules
@@ -13,32 +13,21 @@ import { MatButtonModule }      from '@angular/material/button';
 
 import { PipelineTag, SortField, SortOrder } from 'src/app/models/tags';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { 
+  sortFieldOptions,
+  regionOptions,
+  pipelineTagOptions,
+  licenseOptions,
+  languageModelOptions,
+  libraryModelOptions,
+  otherOptions,
+  datasetOptions
+} from 'src/app/models/selectOptionsModels';
+import { ModelFilters } from 'src/app/pages/api/models-api.service';
 
-interface FilterFormValue {
-  // General
-  licences:        string[];
-  libraries:       string[];
-  languages:       string[];
-  spokenLanguages:string[];
-  regions:         string[];
+interface SelectOption { value: string; label: string; }
 
-  // Ranges
-  createdRange:    { start: Date | null; end: Date | null };
-  minDownloads:    number | null;
-  maxDownloads:    number | null;
-  minLikes:        number | null;
-  maxLikes:        number | null;
-
-  // Model capabilities
-  pipeline_tags:   PipelineTag[];
-
-  // Other filters
-  datasets:        string[];
-
-  // Sorting
-  sort_field:      SortField;
-  sort_order:      SortOrder;
-}
+export interface ModelFilterFormValue extends ModelFilters {}
 
 @Component({
   selector: 'app-model-filter-bar',
@@ -46,106 +35,233 @@ interface FilterFormValue {
   imports: [
     CommonModule,
     ReactiveFormsModule,
+    FormsModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
-    MatDatepickerModule,
-    MatNativeDateModule,
     MatIconModule,
     MatButtonModule,
+    MatDatepickerModule,
   ],
   templateUrl: './model-filter-bar.component.html',
   styleUrls: ['./filter-bar.component.scss']
 })
-export class ModelFilterBarComponent {
-  private fb = inject(FormBuilder);
+export class ModelFilterBarComponent implements OnInit {
+  @Output() filtersChange = new EventEmitter<ModelFilterFormValue>();
 
-  @Output() filtersChange = new EventEmitter<FilterFormValue>();
+  // pickers for sort
+  sortFieldOptions = sortFieldOptions;
+  sortOrderOptions: SelectOption[] = [
+    { value: SortOrder.Asc,  label: 'Ascending'  },
+    { value: SortOrder.Desc, label: 'Descending' },
+  ];
 
-  @Output() searchTextChange = new EventEmitter<string>();
+  form!: FormGroup;
 
-  // Option lists
-  licenceOptions       = ['MIT','Apache-2.0','GPL-3.0'];
-  libraryOptions       = ['numpy','react','express'];
-  languageOptions      = ['en','eu','es','fon'];
-  spokenLanguageOptions= ['en','es','fr','de','zh','ar'];     // add your spoken langs here
-  regionOptions        = ['us','eu','asia','other'];         // adjust as needed
-  pipelineTagOptions   = Object.values(PipelineTag);
-  datasetOptions       = ['imagenet','cifar10','mnist'];
-  sortFieldOptions     = Object.values(SortField);
-  sortOrderOptions     = Object.values(SortOrder);
+  // full lists
+  regionOptions       = regionOptions;
+  licenceOptions      = licenseOptions;
+  libraryOptions      = libraryModelOptions;
+  spokenLanguageOptions = languageModelOptions;
+  pipelineTagOptions  = pipelineTagOptions;
+  otherTagOptions     = otherOptions;
+  otherOptions       = otherOptions;
+  datasetOptions     = datasetOptions;
 
-  form: FormGroup = this.fb.group({
-    searchText:      [''],
-    // ─── General ───────────────────────────────────────
-    licences:        [[]],
-    libraries:       [[]],
-    languages:       [[]],
-    spokenLanguages: [[]],
-    regions:         [[]],
+  // filtered copies for the searchable selects
+  filteredRegionOptions       : SelectOption[] = [];
+  filteredLicenceOptions      : SelectOption[] = [];
+  filteredLibraryOptions      : SelectOption[] = [];
+  filteredSpokenLangOptions   : SelectOption[] = [];
+  filteredPipelineTagsOptions : SelectOption[] = [];
+  filteredOtherOptions        : SelectOption[] = [];
+  filteredDatasetOptions      : SelectOption[] = [];
 
-    // ─── Ranges ────────────────────────────────────────
-    createdRange:    this.fb.group({
-      start: [null],
-      end:   [null]
-    }),
-    minDownloads:    [null],
-    maxDownloads:    [null],
-    minLikes:        [null],
-    maxLikes:        [null],
+  // models for the inline filters
+  regionFilter     = '';
+  licFilter        = '';
+  libFilter        = '';
+  spokenLangFilter = '';
+  pipelineTagFilter= '';
+  otherFilter    = '';
+  datasetFilter  = '';
 
-    // ─── Model Capabilities ────────────────────────────
-    pipeline_tags:   [[]],
-
-    // ─── Other ────────────────────────────────────────
-    datasets:        [[]],
-
-    // ─── Sorting ──────────────────────────────────────
-    sort_field:      [SortField.RepositoryId],
-    sort_order:      [SortOrder.Asc],
-  });
+  constructor(private fb: FormBuilder) {}
 
   ngOnInit() {
-    // whenever the search‐by‐name input changes, emit only that string
-    this.form.get('searchText')!
-      .valueChanges
-      .pipe(debounceTime(300), distinctUntilChanged())
-      .subscribe(text => {
-        this.searchTextChange.emit(text);
-      });
+    this.form = this.fb.group({
+      regions:        [[]],
+      licences:       [[]],
+      libraries:      [[]],
+      languages:      [[]],
+      other_tags:     [[]],
+      pipeline_tags:  [[]],
+      datasets:       [[]],
+      date_min:       [null],
+      date_max:       [null],
+      downloads_min:  [null],
+      downloads_max:  [null],
+      likes_min:      [null],
+      likes_max:      [null],
+      sort_field:     [SortField.RepositoryId],
+      sort_order:     [SortOrder.Asc],
+      limit:          [10],
+      offset:         [0],
+    });
+
+    // seed the filtered‐lists
+    this.filteredRegionOptions     = [...this.regionOptions];
+    this.filteredLicenceOptions    = [...this.licenceOptions];
+    this.filteredLibraryOptions    = [...this.libraryOptions];
+    this.filteredSpokenLangOptions = [...this.spokenLanguageOptions];
+    this.filteredPipelineTagsOptions = [...this.pipelineTagOptions];
+    this.filteredOtherOptions      = [...this.otherOptions];
+    this.filteredDatasetOptions    = [...this.datasetOptions];
   }
 
-  search() {
-    if (!this.form.valid) {
-      return;
+  // whenever a panel opens, clear its inline filter
+  onRegionOpen(opened: boolean) {
+    if (opened) {
+      this.regionFilter = '';
+      this.filteredRegionOptions = [...this.regionOptions];
     }
+  }
+  onLicOpen(opened: boolean) {
+    if (opened) {
+      this.licFilter = '';
+      this.filteredLicenceOptions = [...this.licenceOptions];
+    }
+  }
+  onLibOpen(opened: boolean) {
+    if (opened) {
+      this.libFilter = '';
+      this.filteredLibraryOptions = [...this.libraryOptions];
+    }
+  }
+  onSpokenOpen(opened: boolean) {
+    if (opened) {
+      this.spokenLangFilter = '';
+      this.filteredSpokenLangOptions = [...this.spokenLanguageOptions];
+    }
+  }
 
-    const value = this.form.value as any;
+  onPipelineOpen(opened: boolean) {
+    if (opened) {
+      this.pipelineTagFilter = '';
+      this.filteredPipelineTagsOptions = [...this.pipelineTagOptions];
+    }
+  }
+  onOtherOpen(opened: boolean) {
+    if (opened) {
+      this.otherFilter = '';
+      this.filteredOtherOptions = [...this.otherOptions];
+    }
+  }
+  onDatasetOpen(opened: boolean) {
+    if (opened) {
+      this.datasetFilter = '';
+      this.filteredDatasetOptions = [...this.datasetOptions];
+    }
+  }
 
-    // Ensure dates are passed through as {start,end}
-    const createdRange = {
-      start: value.createdRange.start as Date | null,
-      end:   value.createdRange.end   as Date | null
-    };
+  // inline‐search logic
+  filterRegions() {
+    const term = this.regionFilter.toLowerCase();
+    this.filteredRegionOptions = this.regionOptions.filter(
+      o => o.label.toLowerCase().includes(term)
+    );
+  }
+  filterLicences() {
+    const term = this.licFilter.toLowerCase();
+    this.filteredLicenceOptions = this.licenceOptions.filter(
+      o => o.label.toLowerCase().includes(term)
+    );
+  }
+  filterLibraries() {
+    const term = this.libFilter.toLowerCase();
+    this.filteredLibraryOptions = this.libraryOptions.filter(
+      o => o.label.toLowerCase().includes(term)
+    );
+  }
+  
+  filterSpokenLanguages() {
+    const term = this.spokenLangFilter.toLowerCase();
+    this.filteredSpokenLangOptions = this.spokenLanguageOptions.filter(
+      o => o.label.toLowerCase().includes(term)
+    );
+  }
 
-    this.filtersChange.emit({
-      licences:         value.licences,
-      libraries:        value.libraries,
-      languages:        value.languages,
-      spokenLanguages:  value.spokenLanguages,
-      regions:          value.regions,
+  filterPipelineTags() {
+    const term = this.pipelineTagFilter.toLowerCase();
+    this.filteredPipelineTagsOptions = this.pipelineTagOptions.filter(
+      o => o.label.toLowerCase().includes(term)
+    );
+  }
 
-      createdRange,
-      minDownloads:     value.minDownloads,
-      maxDownloads:     value.maxDownloads,
-      minLikes:         value.minLikes,
-      maxLikes:         value.maxLikes,
+  filterOtherTags() {
+    const term = this.otherFilter.toLowerCase();
+    this.filteredOtherOptions = this.otherOptions.filter(opt =>
+      opt.label.toLowerCase().includes(term)
+    );
+  }
+  filterDatasets() {
+    const term = this.datasetFilter.toLowerCase();
+    this.filteredDatasetOptions = this.datasetOptions.filter(opt =>
+      opt.label.toLowerCase().includes(term)
+    );
+  }
 
-      pipeline_tags:    value.pipeline_tags,
-      datasets:         value.datasets,
+  // prepare & emit
+  search() {
+    if (this.form.invalid) return;
+    const raw = { ...this.form.value } as any;
 
-      sort_field:       value.sort_field,
-      sort_order:       value.sort_order,
+    // format dates to YYYY-MM-DDTHH:mm:ss
+    if (raw.date_min) raw.date_min = (raw.date_min as Date).toISOString().slice(0,19);
+    else delete raw.date_min;
+    if (raw.date_max) raw.date_max = (raw.date_max as Date).toISOString().slice(0,19);
+    else delete raw.date_max;
+
+    this.filtersChange.emit(raw);
+  }
+
+  // reset everything
+  resetFilters() {
+    this.form.reset({
+      regions:        [],
+      licences:       [],
+      libraries:      [],
+      languages:      [],
+      other_tags:     [],
+      pipeline_tags:  [],
+      datasets:       [],
+      date_min:       null,
+      date_max:       null,
+      downloads_min:  null,
+      downloads_max:  null,
+      likes_min:      null,
+      likes_max:      null,
+      sort_field:     SortField.RepositoryId,
+      sort_order:     SortOrder.Asc,
+      limit:          10,
+      offset:         0,
     });
+
+    // reset inline filters
+    this.regionFilter = this.licFilter = this.libFilter = this.spokenLangFilter = this.datasetFilter = this.pipelineTagFilter = this.otherFilter = '';
+
+    // reset filtered‐lists
+    this.filteredRegionOptions     = [...this.regionOptions];
+    this.filteredLicenceOptions    = [...this.licenceOptions];
+    this.filteredLibraryOptions    = [...this.libraryOptions];
+    this.filteredSpokenLangOptions = [...this.spokenLanguageOptions];
+
+    this.filteredPipelineTagsOptions = [...this.pipelineTagOptions];
+    this.filteredOtherOptions       = [...this.otherOptions];
+    this.filteredDatasetOptions     = [...this.datasetOptions];
+
+
+    this.filtersChange.emit(this.form.value as ModelFilterFormValue);
   }
 }
+

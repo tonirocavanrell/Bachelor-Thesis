@@ -21,7 +21,13 @@ import { RawDatasetResponse } from '../api/datasets.api';
   styleUrls:  ['./datasets-page.component.scss']
 })
 export class DatasetPageComponent {
-  public filters = signal<DatasetFilters>({ limit:10, offset:0 });
+
+  
+
+  public filters = signal<DatasetFilters>({ 
+    limit:       10,
+    offset:      0
+  });
   readonly viewDatasets = signal<DatasetSummary[]>([]);
   readonly loading = signal(false);
 
@@ -66,7 +72,7 @@ export class DatasetPageComponent {
   }
 
   onFiltersChange(f: DatasetFilters) {
-    this.filters.set({ ...f, limit: 10, offset: 0 });
+  this.filters.set({ ...f, limit: 10, offset: 0 });
   }
 
   onTasksChange(tasks: string[]) {

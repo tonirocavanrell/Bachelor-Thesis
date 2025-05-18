@@ -10,9 +10,14 @@ export interface ModelFilters {
   licences?:      string[];
   languages?:     string[];
   libraries?:     string[];
-  tasks?:         string[];
   other_tags?:    OtherTag[];
   pipeline_tags?: PipelineTag[];
+  date_min?:   string;
+  date_max?:   string;
+  downloads_min?: number,
+  downloads_max?: number,
+  likes_min?:     number,
+  likes_max?:     number,
   sortField?:     SortField;
   sortOrder?:     SortOrder;
   datasets?:      string[];

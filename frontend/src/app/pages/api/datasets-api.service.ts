@@ -16,6 +16,12 @@ export interface DatasetFilters {
   task_categories?: string[];
   disciplines?: string[];
   tasks?:         string[];
+  date_min?:   string;
+  date_max?:   string;
+  downloads_min?: number,
+  downloads_max?: number,
+  likes_min?:     number,
+  likes_max?:     number,
   sortField?:     SortField;
   sortOrder?:     SortOrder;
   limit?:         number;
@@ -28,7 +34,10 @@ export class DatasetsApiService {
   
   constructor(private http: HttpClient) {}
 
-  list(filters: DatasetFilters = {}): Observable<RawDatasetResponse> {
+  list(filters: DatasetFilters = {
+    limit:       10,
+    offset:      0
+  }): Observable<RawDatasetResponse> {
     let params = new HttpParams();
     Object.entries(filters).forEach(([key, value]) => {
       if (Array.isArray(value)) {

@@ -1,3 +1,21 @@
+/* ─────────────────────────────────────────────────────── */
+/*   Override styles inside the MatSelect overlay panel   */
+/* ─────────────────────────────────────────────────────── */
+:host ::ng-deep .filter-option .filter-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4px 8px;
+  font-size: 14px;
+}
+
+:host ::ng-deep .filter-option.mat-active,
+:host ::ng-deep .filter-option.mat-selected {
+  background: transparent !important;
+}
+
+/* ─────────────────────────────────────────────────────── */
+/*   Component-local styles for the .filter-bar itself    */
+/* ─────────────────────────────────────────────────────── */
 .filter-bar {
   display: flex;
   flex-direction: column;
@@ -60,6 +78,8 @@
       font-size: 0.7rem;
       line-height: 1.1;
     }
+
+    /* also apply to the inline filter-input above */
     input,
     .mat-select-value-text {
       padding: 0 0.1rem;
@@ -78,11 +98,14 @@
   /* ── Bottom Row: Model Tasks + Sorting ─────────────── */
   .bottom-row {
     display: flex;
-    gap: 0.3rem;
-    flex-wrap: wrap;
     align-items: center;
+    flex-wrap: wrap;
   }
-
+  .actions {
+    margin-left: auto;     // push to end of the row
+    display: flex;
+    gap: 0.5rem;           // space between buttons
+  }
   .model-tasks-group,
   .sort-group {
     flex: 1 1 auto;
@@ -102,11 +125,12 @@
     justify-content: flex-end;
     margin-top: 0.1rem;
 
-    .search-btn {
+    gap: 1rem;
+
+    .clear-btn, .search-btn {
       padding: 0.5rem 1.5rem;
       font-size: 0.95rem;
       border-radius: 24px;
-      background-color: #546e7a;    // muted blue-grey
       color: #fff;
       box-shadow: 0 2px 4px rgba(0,0,0,0.2);
       transition: transform 0.1s ease, box-shadow 0.2s ease;
@@ -115,6 +139,13 @@
         transform: translateY(-2px);
         box-shadow: 0 4px 8px rgba(0,0,0,0.3);
       }
+    }
+
+    .clear-btn {
+      background-color: #586d77;
+    }
+    .search-btn {
+      background-color: #44829f;
     }
   }
 }
