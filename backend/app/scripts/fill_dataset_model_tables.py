@@ -30,7 +30,7 @@ async def process_dataset_models(csv_file_path: str, type: str):
             repository = result.scalars().first()
             
             if not repository:
-                # Handle missing repository: you could log this, create one, or skip.
+                # Handle missing repository: skip.
                 print(f"Repository not found for {repo_name} (type: {type}). Skipping record.")
                 continue
             

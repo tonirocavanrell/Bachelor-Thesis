@@ -10,7 +10,7 @@ from app.config import Settings, get_settings
 from app.models.sql_models import DatasetResponse, FilterDatasetResponse, FilterModelResponse, Model, ModelResponse, OtherTag, PipelineTag, Repository, RepositoryTagLink, RepositoryTaskLink, SortField, SortOrder, Tag, Task
 
 from app.db import db
-from app.crud import repository_crud
+from app.dao import repository_crud
 
 log = logging.getLogger('uvicorn')
 
