@@ -1,27 +1,51 @@
-<div>
-  <mat-progress-bar *ngIf="loading()" mode="indeterminate"></mat-progress-bar>
+<mat-progress-bar *ngIf="loading()" mode="indeterminate"></mat-progress-bar>
 
-  <!-- sidebar/filter -->
-  <div class="layout-container">
-  <aside class="sidebar">
-    <app-task-filter (tasksChange)="onTasksChange($event)"></app-task-filter>
-  </aside>
+<mat-sidenav-container class="full-height">
 
-  <section class="content">
+  <mat-sidenav
+    #drawer
+    [mode]="themeSelectorMode()"
+    [opened]="drawerOpened()"
+    class="sidebar"
+  >
+    <button
+      mat-icon-button
+      (click)="drawer.toggle()"
+      *ngIf="!responsiveService.largeWidth()"
+      [class.white-icon]="drawer.opened"
+    >
+      <mat-icon>menu</mat-icon>
+    </button>
+
+    <app-task-filter (tasksChange)="onTasksChange($event)">
+    </app-task-filter>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="content">
+    <button
+      mat-icon-button
+      (click)="drawer.toggle()"
+      *ngIf="!responsiveService.largeWidth()"
+    >
+      <mat-icon>menu</mat-icon>
+    </button>
+
     <h2 class="title">Datasets</h2>
-    <app-dataset-filter-bar (filtersChange)="onFiltersChange($event)"></app-dataset-filter-bar>
+    <app-dataset-filter-bar (filtersChange)="onFiltersChange($event)">
+    </app-dataset-filter-bar>
 
-    <!-- render our mapped DatasetSummary objects -->
     <app-dataset-card
       *ngFor="let m of viewDatasets()"
       [dataset]="m">
     </app-dataset-card>
 
-
-    <mat-paginator [length]="totalCount()"
-                    [pageSize]="filters().limit"
-                    showFirstLastButtons
-                    (page)="onPageChange($event)">
+    <mat-paginator
+      [length]="totalCount()"
+      [pageSize]="filters().limit"
+      showFirstLastButtons
+      (page)="onPageChange($event)">
     </mat-paginator>
-  </section>
-</div>
+
+  </mat-sidenav-content>
+
+</mat-sidenav-container>

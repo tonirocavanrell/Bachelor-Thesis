@@ -1,3 +1,11 @@
 .layout-container { display: flex; height: 100%; }
-.sidebar          { flex: 0 0 280px; }
+.sidebar
+{
+    flex: 0 0 280px;
+    background: #365b6d;
+}
 .content          { flex: 1 1 auto; padding: 1rem 1.2rem; overflow: auto; }
+
+button.white-icon mat-icon {
+  color: #cacaca;
+}

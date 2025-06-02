@@ -1,4 +1,4 @@
-import { Component, effect, signal, computed } from '@angular/core';
+import { Component, effect, signal, computed, inject } from '@angular/core';
 import { NgFor, CommonModule } from '@angular/common';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 
@@ -8,6 +8,10 @@ import { DatasetCardComponent, DatasetSummary } from '../../components/dataset-c
 import { DatasetFilters, DatasetsApiService } from '../api/datasets-api.service';
 import { MatProgressBarModule }            from '@angular/material/progress-bar';
 import { RawDatasetResponse } from '../api/datasets.api';
+import { ResponsiveService } from 'src/app/services/responsive.service';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 
 
 @Component({
@@ -15,14 +19,22 @@ import { RawDatasetResponse } from '../api/datasets.api';
   standalone: true,
   imports: [
     TaskFilterComponent, DatasetFilterBarComponent, DatasetCardComponent,
-    CommonModule, NgFor, MatPaginatorModule, MatProgressBarModule
+    CommonModule, NgFor, MatPaginatorModule, MatProgressBarModule, MatSidenavModule,
+    MatButtonModule,
+    MatIconModule,
   ],
   templateUrl: './datasets-page.component.html',
   styleUrls:  ['./datasets-page.component.scss']
 })
 export class DatasetPageComponent {
 
-  
+  responsiveService = inject(ResponsiveService)
+    
+  themeSelectorMode = computed(() =>
+    this.responsiveService.largeWidth() ? 'side' : 'over'
+  );
+
+  drawerOpened = computed(() => this.responsiveService.largeWidth());
 
   public filters = signal<DatasetFilters>({ 
     limit:       10,

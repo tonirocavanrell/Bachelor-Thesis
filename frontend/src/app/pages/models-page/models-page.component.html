@@ -1,28 +1,58 @@
-<div>
-  <mat-progress-bar *ngIf="loading()" mode="indeterminate"></mat-progress-bar>
+<mat-progress-bar
+  *ngIf="loading()"
+  mode="indeterminate">
+</mat-progress-bar>
 
-  <!-- sidebar/filter -->
-  <div class="layout-container">
-    <aside class="sidebar">
-      <app-task-filter
+<mat-sidenav-container class="full-height">
+
+  <!-- Sidebar drawer -->
+  <mat-sidenav
+    #drawer
+    [mode]="themeSelectorMode()"
+    [opened]="drawerOpened()"
+    class="sidebar"
+  >
+    <!-- on small screens we can hide the drawer or show a close button -->
+    <button
+      mat-icon-button
+      (click)="drawer.toggle()"
+      *ngIf="!responsiveService.largeWidth()"
+      [class.white-icon]="drawer.opened"
+    >
+      <mat-icon>menu</mat-icon>
+    </button>
+
+    <app-task-filter
       (tasksChange)="onTasksChange($event)">
-      </app-task-filter>
-    </aside>
-  
-    <section class="content">
-      <h2 class="title">Models</h2>
-      <app-model-filter-bar (filtersChange)="onFiltersChange($event)"></app-model-filter-bar>
-  
-      <app-model-card
-        *ngFor="let m of viewModels()"
-        [model]="m">
-      </app-model-card>
+    </app-task-filter>
+  </mat-sidenav>
 
+  <!-- Main content -->
+  <mat-sidenav-content class="content">
+    <button
+      mat-icon-button
+      (click)="drawer.toggle()"
+      *ngIf="!responsiveService.largeWidth()"
+    >
+      <mat-icon>menu</mat-icon>
+    </button>
 
-    <mat-paginator [length]="totalCount()"
-                    [pageSize]="filters().limit"
-                    showFirstLastButtons
-                    (page)="onPageChange($event)">
+    <h2 class="title">Models</h2>
+    <app-model-filter-bar
+      (filtersChange)="onFiltersChange($event)">
+    </app-model-filter-bar>
+
+    <app-model-card
+      *ngFor="let m of viewModels()"
+      [model]="m">
+    </app-model-card>
+
+    <mat-paginator
+      [length]="totalCount()"
+      [pageSize]="filters().limit"
+      showFirstLastButtons
+      (page)="onPageChange($event)">
     </mat-paginator>
-  </section>
-</div>
+  </mat-sidenav-content>
+
+</mat-sidenav-container>

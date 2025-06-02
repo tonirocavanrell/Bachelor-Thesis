@@ -1,6 +1,9 @@
-import { Component, effect, signal, computed } from '@angular/core';
+import { Component, effect, signal, computed, inject } from '@angular/core';
 import { NgFor, CommonModule } from '@angular/common';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatSidenavModule }                    from '@angular/material/sidenav';
+import { MatButtonModule }                     from '@angular/material/button';
+import { MatIconModule }                       from '@angular/material/icon';
 
 import { TaskFilterComponent }  from '../../components/task-filter/task-filter.component';
 import { ModelFilterBarComponent }   from '../../components/filter-bar/model-filter-bar.component';
@@ -9,6 +12,7 @@ import { ModelResponse, RawModelsResponse } from '../api/models.api';
 import { MatProgressBarModule }            from '@angular/material/progress-bar';
 import { ModelFilters } from '../api/models-api.service';
 import { ModelsApiService } from '../api/models-api.service';
+import { ResponsiveService } from 'src/app/services/responsive.service';
 
 
 @Component({
@@ -16,12 +20,23 @@ import { ModelsApiService } from '../api/models-api.service';
   standalone: true,
   imports: [
     TaskFilterComponent, ModelFilterBarComponent, ModelCardComponent,
-    CommonModule, NgFor, MatPaginatorModule, MatProgressBarModule,
+    CommonModule, NgFor, MatPaginatorModule, MatProgressBarModule, MatSidenavModule,
+    MatButtonModule,
+    MatIconModule,
   ],
   templateUrl: './models-page.component.html',
   styleUrls:  ['./models-page.component.scss']
 })
 export class ModelsPageComponent {
+
+  responsiveService = inject(ResponsiveService)
+  
+  themeSelectorMode = computed(() =>
+    this.responsiveService.largeWidth() ? 'side' : 'over'
+  );
+
+  drawerOpened = computed(() => this.responsiveService.largeWidth());
+  
   public filters = signal<ModelFilters>({ limit:10, offset:0 });
   readonly viewModels = signal<ModelSummary[]>([]);
   readonly loading = signal(false);
