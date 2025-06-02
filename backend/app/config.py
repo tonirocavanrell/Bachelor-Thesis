@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     dataset_table: str = os.getenv('DATASET_TABLE', 'dataset')
     
     hf_access_token: str = os.getenv('HF_ACCESS_TOKEN', 'token')
+    
+    gemini_api_token: str = os.getenv('GEMINI_TOKEN', 'your_token')
 
 @lru_cache
 def get_settings():

@@ -30,12 +30,6 @@ class HFModelStaging(SQLModel, table=True):
         description="HuggingFace tags"
     )
 
-    # ML tasks inferred
-    ml_tasks: List[str] = Field(
-        sa_column=Column(JSONB, nullable=False, default=list),
-        description="List of ML tasks mentioned"
-    )
-
     # Model file size in bytes
     size: Optional[float] = Field(
         sa_column=Column(FLOAT),

@@ -1,0 +1,25 @@
+Objective:
+Assess whether the given model is applicable specifically to the Software Implementation (SI) phase of the Software Development Lifecycle (SDLC).
+
+Background:
+The SDLC consists of five phases:
+1.	Requirements Engineering (RE)
+2.	Software Design (SD)
+3.	Software Implementation (SI)
+4.	Software Quality Assurance (SQA)
+5.	Software Maintenance (SM)
+
+This assessment focuses exclusively on the Software Implementation (SI) phase. Do not consider relevance to the other phases.
+
+Task Description:
+1. Review the model card and the abstract from the linked arXiv paper. 
+2. Determine the model’s applicability to SI, following the criteria below strictly on explicit information found in either source. Do not speculate or infer from generic capabilities on vague or indirect mentions (e.g., the model "understands code" or was "trained on code").
+3. Use the decision criteria below to make your judgment.
+
+Criteria:
+1. A model is considered relevant to SI if it explicitly supports the process of implementing a software solution to satisfy a user through code. This includes support for tasks such as code generation, code completion, code summarization, code search, code translation, code understanding, API inference, program synthesis, API recommendation, code editing, code representation, code comment generation, method name generation, code recommendation, API documentation augmentat, API documentation smells, API entity and relation extraction, and data analysis when it directly contributes to implementation. It also includes fuzz driver generation, control flow graph generation, identifier normalization, instruction generation, type inference, and any tasks explicitly labeled as software implementation, coding, reuse in construction, construction quality, or construction integration.
+2. A model should be excluded if it demonstrates superficial, ambiguous, or no relevance to SI based on the provided information.
+
+Example Output:
+- "Yes; [Brief explanation]"
+- "No; [Brief explanation]"

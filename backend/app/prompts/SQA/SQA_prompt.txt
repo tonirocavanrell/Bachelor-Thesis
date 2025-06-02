@@ -1,0 +1,28 @@
+Objective:
+Assess whether the given model is applicable specifically to the Software Quality Assurance (SQA) phase of the Software Development Lifecycle (SDLC).
+
+Background:
+The SDLC consists of five phases:
+1. Requirements Engineering (RE)
+2. Software Design (SD)
+3. Software Implementation (SI)
+4. Software Quality Assurance (SQA)
+5. Software Maintenance (SM)
+
+This assessment focuses exclusively on the Software Quality Assurance (SQA) phase. Do not consider relevance to the other phases.
+
+Task Description:
+1. Review the model card and abstract of the linked arXiv paper.
+2. Decide whether the model is applicable to the SQA phase based strictly on explicit information found in either source. Do not infer potential future use, fine-tuning capability, or general-purpose applicability. The model must currently support an SQA-relevant task.
+3. Use the decision criteria below to make your judgment.
+
+Criteria:
+1. A model is relevant to software quality assurance (SQA) if it currently supports tasks that verify whether a software system behaves correctly and securely under expected conditions within the context of the SDLC. This includes tasks such as vulnerability detection, test generation, bug localization, verification, testing automation, fault localization, defect detection, GUI testing, static analysis, binary taint analysis, compiler fuzzing, decompilation, invariant prediction, malicious code localization, mobile app crash detection, resource leak detection, test prediction, software quality, quality assurance, quality management, software testing, equivalence partitioning, syntax testing, state transition testing, scenario testing, evidence-based testing, control flow testing, data flow testing, error guessing, exploratory testing, software security, information security, cybersecurity, security requirements, security design, security patterns, construction for security, security testing, and vulnerability management.
+2. Generic NLP/computer vision capabilities, general-purpose code understanding, or tasks like semantic similarity or classification must not be considered relevant unless clearly tied to an SQA context.
+3. Models that relate to cybersecurity must make their relevance to the SQA phase of the SDLC explicit (e.g., by focusing on software vulnerability detection). Broad or ambiguous cybersecurity applications (e.g., phishing detection or social media security) are not relevant.
+4. The use of cybersecurity-related datasets (e.g., CWE, CVE) does not, by itself, qualify a model as SQA-relevant. There must be additional evidence that the model is intended for or evaluated on tasks within the SQA phase of the SDLC.
+5. A model should be excluded if it demonstrates superficial, ambiguous, or no relevance to SQA based on the provided information, or if it exclusively addresses activities from other SDLC phases (e.g., RE, SD, SI or SM) without explicit relation to SQA, based on the provided information.
+
+Example Output:
+- "Yes; [Brief explanation]"
+- "No; [Brief explanation]"

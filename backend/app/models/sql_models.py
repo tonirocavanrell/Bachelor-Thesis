@@ -4,7 +4,7 @@ import enum
 from pydantic import BaseModel
 from app.config import Settings, get_settings
 from typing import Optional, List
-from sqlmodel import VARCHAR, SQLModel, Field, Relationship, DateTime, UniqueConstraint
+from sqlmodel import TEXT, VARCHAR, SQLModel, Field, Relationship, DateTime, UniqueConstraint
 from sqlalchemy import Enum, Column
 
 settings: Settings = get_settings()
@@ -55,6 +55,7 @@ class RepositoryTaskLink(SQLModel, table=True):
     __tablename__ = settings.repository_task_link_table
     repository_id: int = Field(foreign_key="repository.repository_id", primary_key=True)
     task_id: int = Field(foreign_key="task.task_id", primary_key=True)
+    reasoning: Optional[str] = Field(sa_column=Column(TEXT), description="Why this model was selected for this task")
     
 class Task(SQLModel, table=True):
     __tablename__ = settings.task_table

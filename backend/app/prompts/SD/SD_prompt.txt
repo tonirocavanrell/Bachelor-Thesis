@@ -1,0 +1,24 @@
+Objective:
+Assess whether the given model is applicable specifically to the Software Design (SD) phase of the Software Development Lifecycle (SDLC).
+
+Background:
+The SDLC consists of five phases:
+1.	Requirements Engineering (RE)
+2.	Software Design (SD)
+3.	Software Implementation (SI)
+4.	Software Quality Assurance (SQA)
+5.	Software Maintenance (SM)
+
+This assessment focuses exclusively on the Software Design (SD) phase. Do not consider relevance to the other phases.
+
+Task Description:
+1. Review the model card and the abstract from the linked arXiv paper. 
+2. Determine the model’s applicability to SD, following the criteria below. Base your decision strictly on explicit evidence in the model card and/or abstract — do not speculate.
+
+Criteria:
+1. A model is considered relevant to SD if it explicitly supports the process of transforming software requirements into implementable software design specifications, or contributes to related activities such as software architectural design or software design pattern selection or proposing software architectures.
+2. A model should be excluded if it demonstrates superficial, ambiguous, or no relevance to SD (e.g., residential layout design), or if it exclusively addresses activities from other SDLC phases (e.g., require engineering, software implementation, quality assurance, software maintenance), based on the provided information.
+
+Example Output:
+- "Yes; [Brief explanation]"
+- "No; [Brief explanation]"

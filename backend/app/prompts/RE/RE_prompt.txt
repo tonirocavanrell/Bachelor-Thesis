@@ -1,0 +1,25 @@
+Objective:
+Assess whether the given model is applicable specifically to the Requirements Engineering (RE) phase of the Software Development Lifecycle (SDLC).
+
+Background:
+The SDLC consists of five phases:
+1.	Requirements Engineering (RE)
+2.	Software Design (SD)
+3.	Software Implementation (SI)
+4.	Software Quality Assurance (SQA)
+5.	Software Maintenance (SM)
+
+This assessment focuses exclusively on the Requirements Engineering (RE) phase. Do not consider relevance to the other phases.
+
+Task Description:
+1. Review the model card and abstract of the linked arXiv paper.
+2. Decide whether the model is applicable to the RE phase based strictly on explicit information found in either source. Do not speculate or infer from generic capabilities (e.g., "semantic similarity" alone is not sufficient unless explicitly linked to RE).
+3. Use the decision criteria below to make your judgment.
+
+Criteria:
+1. A model is considered relevant to RE if it explicitly supports the process of defining, documenting, or managing software requirements. Indicators of relevance include references to anaphoric ambiguity treatment, requirement classification, requirement analysis and evaluation, specification generation, coreference detection, requirement elicitation, specification formalization, traceability automation, use case generation, and any form of requirement engineering. Additional indicators include discussions of requirement specification, validation, review, management, scrubbing, change control, as well as references to software project or product requirements, functional and nonfunctional requirements, technology constraints, quality of service constraints, system requirements, or software requirements. A model is also considered relevant if it addresses domains or methods central to RE (e.g., "Requirements Engineering Domains"), as long as a clear and direct connection to the RE process is established.
+2. A model should be excluded if it demonstrates superficial, ambiguous, or no relevance to RE based on the provided information.
+
+Example Output:
+- "Yes; [Brief explanation]"
+- "No; [Brief explanation]"

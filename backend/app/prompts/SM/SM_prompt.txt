@@ -1,0 +1,26 @@
+Objective:
+Assess whether the given model is applicable specifically to the Software Maintenance (SM) phase of the Software Development Lifecycle (SDLC).
+
+Background:
+The SDLC consists of five phases:
+1.	Requirements Engineering (RE)
+2.	Software Design (SD)
+3.	Software Implementation (SI)
+4.	Software Quality Assurance (SQA)
+5.	Software Maintenance (SM)
+
+This assessment focuses exclusively on the Software Maintenance (SM) phase. Do not consider relevance to the other phases.
+
+Task Description:
+1. Review the model card and the abstract from the linked arXiv paper. 
+2. Determine the model’s applicability to sm, following the criteria below strictly on explicit information found in either source. Do not speculate or infer from generic capabilities on vague or indirect mentions (e.g., the model "understands code" or was "trained on code").
+3. Use the decision criteria below to make your judgment.
+
+Criteria:
+1. A model is considered relevant to SM if it explicitly supports the process of changing a software system after it has been delivered. This includes support for tasks such as program repair, code clone detection, code review, debugging, bug reproduction, review/commit/code classification, duplicate bug report detection, logging, log parsing, sentiment analysis, code revision, vulnerability repair, API misuses repair, bug prediction, bug triage, code coverage prediction, code review explained, code-review defects repair, crash bug repair, Dockerfile repair, patch correctness prediction, patch detection, program merge conflicts repair, rename refactoring, tag recommendation, technical debt payback, traceability recovery, web test repair, type error repair, and broader categories of software maintenance activities, including corrective, preventive, adaptive, additive, perfective, and emergency maintenance.
+2. If a model mentions any of the above tasks, it should be in the context of software products (e.g, sentiment analysis involves determining emotions in text data related to software products, such as user feedback or comments, not on movie reviews).
+3. A model should be excluded if it demonstrates superficial, ambiguous, or no relevance to SM based on the provided information.
+
+Example Output:
+- "Yes; [Brief explanation]"
+- "No; [Brief explanation]"
