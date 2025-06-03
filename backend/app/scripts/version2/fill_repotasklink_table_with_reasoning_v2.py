@@ -5,7 +5,7 @@ import os
 import sys
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
-backend_root = os.path.abspath(os.path.join(script_dir, "../.."))
+backend_root = os.path.abspath(os.path.join(script_dir, "../../.."))
 sys.path.append(backend_root)
 
 from app.db import db
@@ -38,6 +38,7 @@ async def process_repository_tasks(csv_file_path: str, type: str):
                 continue
             
             task = row["SE Task"]
+            task = task.strip().title()
             task_stmt = select(Task).where(
                 Task.name == task
             )

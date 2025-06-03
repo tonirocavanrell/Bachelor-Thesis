@@ -52,7 +52,7 @@ def filter_by_date(
     return query
 
 
-def filter_by(
+def add_filter(
     repo_tag_link_alias: Optional[RepositoryTagLink] = None,
     tag_alias: Optional[Tag] = None,
     tag_type: Optional[str] = None,
@@ -105,18 +105,26 @@ async def get_total_count(
     
     return total_count
 
-async def get_sorted_results(
+def add_sorting(
     query: select,
     sort_field: SortField,
     sort_order: SortOrder,
-    offset: int,
-    limit: int,
 ):
     column = getattr(Repository, sort_field.value)
     query = query.order_by( asc(column) if sort_order == SortOrder.asc else desc(column) )
         
-    result = await db.session.execute(query.offset(offset).limit(limit))
-    
+    return query
+
+def add_limit(
+    query: select,
+    offset: int,
+    limit: int
+):
+    return query.offset(offset).limit(limit)
+
+async def get_rows_from_query(
+    query: select
+):
+    result = await db.session.execute(query)
     rows = result.mappings().all()
-    
     return rows

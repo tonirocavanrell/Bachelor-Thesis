@@ -5,7 +5,7 @@ import os
 import sys
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
-backend_root = os.path.abspath(os.path.join(script_dir, "../.."))
+backend_root = os.path.abspath(os.path.join(script_dir, "../../.."))
 sys.path.append(backend_root)
 
 from app.db import db
@@ -74,6 +74,7 @@ def main():
     # db.create_all()
     
     csv_path_model = "C:/1. Universitat/TFG/CSVs_files/mdls_with_tasks_and_reasoning.csv"
+    db.init()
     asyncio.run(process_dataset_models(csv_path_model, 'model'))
     
 

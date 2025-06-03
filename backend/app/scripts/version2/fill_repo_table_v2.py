@@ -36,13 +36,41 @@ async def process_repositories(csv_file_path: str, type: str):
             repo = result.first()
             if not repo:
                 dt_str = row["created_at"]
-                formatted_dt = isoparse(dt_str)
-                formatted_dt_naive = formatted_dt.replace(tzinfo=None)
-                downloads = downloads = int(float(row["downloads"]))
-                likes = downloads = int(float(row["downloads"]))
-                normalized_likes = float(row["normalized_likes"])
-                popularity = float(row["popularity"])
-                normalized_downloads = float(row["normalized_downloads"])
+                formatted_dt_naive = None
+                if dt_str != '':
+                    formatted_dt = isoparse(dt_str)
+                    formatted_dt_naive = formatted_dt.replace(tzinfo=None)
+                
+                downloads = row["downloads"]
+                if downloads == '':
+                    downloads = None
+                else:
+                    downloads = int(float(downloads))
+
+                likes = row["likes"]
+                if likes == '':
+                    likes = None
+                else:
+                    likes = int(float(likes))
+
+                normalized_likes = row["normalized_likes"]
+                if normalized_likes == '':
+                    normalized_likes = None
+                else:
+                    normalized_likes = float(normalized_likes)
+
+                normalized_downloads = row["normalized_downloads"]
+                if normalized_downloads == '':
+                    normalized_downloads = None
+                else:
+                    normalized_downloads = float(normalized_downloads)
+
+                popularity = row["popularity"]
+                if popularity == '':
+                    popularity = None
+                else:
+                    popularity = float(popularity)
+
                 # Create a new Task instance
                 new_task = Repository(
                     external_id=repo_id,
@@ -55,7 +83,7 @@ async def process_repositories(csv_file_path: str, type: str):
                     repository_type=type
                 )
                 db.session.add(new_task)
-                await db.session.commit()
+        await db.session.commit()
 
 
 def main():
