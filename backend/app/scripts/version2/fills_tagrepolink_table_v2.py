@@ -100,7 +100,7 @@ def main():
     # db.init()
     # db.create_all()
     
-    csv_path_model = "C:/1. Universitat/TFG/CSVs_files/mdls_with_tasks_and_reasoning.csv"
+    csv_path_model = "/app/data/mdls_with_tasks_and_reasoning.csv"
     db.init()
     asyncio.run(process_repository_tags(csv_path_model, 'model'))
     

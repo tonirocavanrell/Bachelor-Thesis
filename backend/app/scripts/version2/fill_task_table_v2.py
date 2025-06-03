@@ -23,6 +23,7 @@ async def process_repository_tasks(csv_file_path: str):
     with open(csv_file_path, 'r', encoding='utf-8') as csvfile:
         reader = csv.DictReader(csvfile)
         for row in reader:
+            print(row["SE Task"])
             repo_task = row["SE Task"]
             repo_task = repo_task.strip().title()
             repo_activity = row["SE Activity"]
@@ -45,7 +46,7 @@ def main():
     # db.create_all()
 
     
-    csv_path_model = "C:/1. Universitat/TFG/CSVs_files/mdls_with_tasks_and_reasoning.csv"
+    csv_path_model = "/app/data/mdls_with_tasks_and_reasoning.csv"
     db.init()
     asyncio.run(process_repository_tasks(csv_path_model))
     
