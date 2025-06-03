@@ -1,6 +1,6 @@
 from datetime import datetime
 import logging
-from typing import List, Optional
+from typing import Dict, List, Optional
 from fastapi.responses import StreamingResponse
 from sqlalchemy import asc, exists, func, desc
 from sqlmodel import select
@@ -8,7 +8,7 @@ from fastapi import APIRouter, Query, status
 from sqlalchemy.orm import aliased
 
 from app.config import Settings, get_settings
-from app.models.sql_models import DatasetResponse, FilterDatasetResponse, FilterModelResponse, Model, ModelResponse, OtherTag, PipelineTag, Repository, RepositoryTagLink, RepositoryTaskLink, SortField, SortOrder, Tag, Task
+from app.models.sql_models import DatasetResponse, FilterDatasetResponse, FilterModelResponse, Model, ModelResponse, OtherTag, PipelineTag, Repository, RepositoryTagLink, RepositoryTaskLink, SortField, SortOrder, Tag, Task, TaskGroup
 
 from app.db import db
 from app.dao import repository_dao
@@ -365,3 +365,20 @@ async def export_csv_models(
             "Content-Disposition": 'attachment; filename="models_with_tasks_and_tags.csv"'
         },
     )
+
+@router.get("/task-filterable")
+async def get_task_filters() -> List[TaskGroup]:
+    rows = await repository_dao.get_task_filters()
+    # rows tiene elementos (actividad, nombre)
+
+    groups: dict[str, list[str]] = {}
+    for activity, name in rows:
+        key = activity or "No category"
+        groups.setdefault(key, []).append(name)
+
+    task_groups: list[TaskGroup] = []
+    for activity, names in groups.items():
+        names.sort()
+        task_groups.append(TaskGroup(name=activity, chips=names))
+
+    return task_groups

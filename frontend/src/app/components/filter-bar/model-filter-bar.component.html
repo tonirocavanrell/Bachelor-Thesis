@@ -1,4 +1,4 @@
-<form [formGroup]="form" class="filter-bar">
+<form [formGroup]="form" class="filter-bar" (ngSubmit)="submitFilters()">
 
   <!-- ── TOP BAR: Search ───────────────────────────────── -->
   <div class="top-bar">
@@ -10,7 +10,6 @@
       />
     </mat-form-field>
   </div>
-
 
   <!-- ── GENERAL ─────────────────────────────────────────── -->
   <fieldset class="group rounded">
@@ -127,33 +126,7 @@
         </mat-option>
       </mat-select>
     </mat-form-field>
-    <!-- Pipeline Tags -->
-    <mat-form-field appearance="outline" class="field ultra-compact rounded">
-      <mat-label>Model tasks</mat-label>
-      <mat-select
-        formControlName="pipeline_tags"
-        multiple
-        (openedChange)="onPipelineOpen($event)"
-      >
-        <ng-template matSelectHeader>
-          <mat-form-field appearance="fill" class="filter-input">
-            <input
-              matInput
-              placeholder="Model tasks..."
-              [(ngModel)]="pipelineTagFilter"
-              (ngModelChange)="filterPipelineTags()"
-              autocomplete="off"
-            />
-          </mat-form-field>
-        </ng-template>
-        <mat-option
-          *ngFor="let opt of filteredPipelineTagsOptions"
-          [value]="opt.value"
-        >
-          {{ opt.label }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
+
     <!-- Other tags -->
     <mat-form-field appearance="outline" class="field ultra-compact rounded">
       <mat-label>Capabilities</mat-label>
@@ -166,7 +139,7 @@
           <mat-form-field appearance="fill" class="filter-input">
             <input
               matInput
-              placeholder="Capabilities..."
+              placeholder="Filter capabilities…"
               [(ngModel)]="otherFilter"
               (ngModelChange)="filterOtherTags()"
               autocomplete="off"
@@ -181,6 +154,7 @@
         </mat-option>
       </mat-select>
     </mat-form-field>
+
     <!-- Dataset used -->
     <mat-form-field appearance="outline" class="field ultra-compact rounded">
       <mat-label>Dataset used</mat-label>
@@ -193,7 +167,7 @@
           <mat-form-field appearance="fill" class="filter-input">
             <input
               matInput
-              placeholder="Dataset used..."
+              placeholder="Filter datasets…"
               [(ngModel)]="datasetFilter"
               (ngModelChange)="filterDatasets()"
               autocomplete="off"
@@ -209,7 +183,6 @@
       </mat-select>
     </mat-form-field>
   </fieldset>
-
 
   <!-- ── RANGES ──────────────────────────────────────────── -->
   <fieldset class="group rounded">
@@ -279,11 +252,8 @@
     </mat-form-field>
   </fieldset>
 
-
-  <!-- ── BOTTOM ROW: Model Tasks + Sorting ───────────────── -->
+  <!-- ── BOTTOM ROW: Sorting + Actions ─────────────────── -->
   <div class="bottom-row">
-    
-
     <fieldset class="group sort-group rounded">
       <legend>Sorting</legend>
       <mat-form-field appearance="outline" class="field ultra-compact small rounded">
@@ -309,7 +279,8 @@
         </mat-select>
       </mat-form-field>
     </fieldset>
-    <!-- ── ACTIONS ──────────────────────────────────────── -->
+
+    <!-- Actions -->
     <div class="actions">
       <button
         mat-button
@@ -320,9 +291,17 @@
       </button>
       <button
         mat-raised-button
+        color="accent"
+        class="export-btn"
+        (click)="exportCsv()"
+      >
+        Export CSV
+      </button>
+      <button
+        mat-raised-button
         color="primary"
         class="search-btn"
-        (click)="search()"
+        type="submit"
       >
         Search
       </button>

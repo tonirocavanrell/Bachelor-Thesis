@@ -102,21 +102,49 @@ def build_model_query(
     return query
 
 
-def csv_generator(grouped):
-        buffer = StringIO()
-        writer = csv.writer(buffer)
+from io import StringIO
+import csv
 
-        # Write header row:
-        writer.writerow(["model_id", "se_task", "se_activity", "reasoning", "all_tags", "created_at", "downloads", "likes"])
-        yield buffer.getvalue()
+def csv_generator(grouped):
+    buffer = StringIO()
+    writer = csv.writer(buffer)
+
+    # Write header row:
+    writer.writerow([
+        "model_id",
+        "se_task",
+        "se_activity",
+        "reasoning",
+        "all_tags",
+        "created_at",
+        "downloads",
+        "likes"
+    ])
+    yield buffer.getvalue()
+    buffer.seek(0)
+    buffer.truncate(0)
+
+    # Write one CSV row per (model_id, se_task)
+    for (model_id, se_task, se_activity, reasoning, created_at, downloads, likes), tag_set in grouped.items():
+        # Join tags by semicolon. If no tags, leave cell empty.
+        tag_list_str = ";".join(sorted(tag_set)) if tag_set else ""
+
+        # Safely handle created_at possibly being None
+        if created_at is None:
+            created_str = ""
+        else:
+            created_str = created_at.isoformat()
+
+        writer.writerow([
+            model_id,
+            se_task,
+            se_activity,
+            reasoning or "",
+            tag_list_str,
+            created_str,
+            downloads,
+            likes
+        ])
+        yield buffer.getvalue().encode("utf-8")
         buffer.seek(0)
         buffer.truncate(0)
-
-        # Write one CSV row per (model_id, se_task)
-        for (model_id, se_task, se_activity, reasoning, created_at, downloads, likes), tag_set in grouped.items():
-            # Join tags by semicolon. If no tags, leave cell empty.
-            tag_list_str = ";".join(sorted(tag_set)) if tag_set else ""
-            writer.writerow([model_id, se_task, se_activity, reasoning, tag_list_str, created_at.isoformat(), downloads, likes])
-            yield buffer.getvalue()
-            buffer.seek(0)
-            buffer.truncate(0)

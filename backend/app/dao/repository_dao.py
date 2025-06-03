@@ -128,3 +128,8 @@ async def get_rows_from_query(
     result = await db.session.execute(query)
     rows = result.mappings().all()
     return rows
+
+async def get_task_filters() -> List[tuple[str, str]]:
+    query = select(Task.activity, Task.name).distinct()
+    result = await db.session.execute(query)
+    return result.all()

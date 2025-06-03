@@ -38,10 +38,15 @@
     </button>
 
     <h2 class="title">Models</h2>
+
+    <!-- Pass the current filter‐signal value, not “combinedFilters” -->
     <app-model-filter-bar
+      [initialFilters]="filters()"
+      [tasks]="filters().tasks"
       (filtersChange)="onFiltersChange($event)">
     </app-model-filter-bar>
 
+    <!-- List the filtered models -->
     <app-model-card
       *ngFor="let m of viewModels()"
       [model]="m">
@@ -54,5 +59,4 @@
       (page)="onPageChange($event)">
     </mat-paginator>
   </mat-sidenav-content>
-
 </mat-sidenav-container>

@@ -1,5 +1,7 @@
-import { Component, Output, EventEmitter, inject, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+// src/app/components/model-filter-bar/model-filter-bar.component.ts
+
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 
 // Angular Material modules
@@ -11,23 +13,20 @@ import { MatNativeDateModule }  from '@angular/material/core';
 import { MatIconModule }        from '@angular/material/icon';
 import { MatButtonModule }      from '@angular/material/button';
 
-import { PipelineTag, SortField, SortOrder } from 'src/app/models/tags';
-import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
-import { 
+import { SortField, SortOrder, OtherTag } from 'src/app/models/tags';
+import {
   sortFieldOptions,
   regionOptions,
-  pipelineTagOptions,
   licenseOptions,
   languageModelOptions,
   libraryModelOptions,
   otherOptions,
   datasetOptions
 } from 'src/app/models/selectOptionsModels';
-import { ModelFilters } from 'src/app/pages/api/models-api.service';
+
+import { ModelFilters, ModelsApiService } from 'src/app/pages/api/models-api.service';
 
 interface SelectOption { value: string; label: string; }
-
-export interface ModelFilterFormValue extends ModelFilters {}
 
 @Component({
   selector: 'app-model-filter-bar',
@@ -42,84 +41,109 @@ export interface ModelFilterFormValue extends ModelFilters {}
     MatIconModule,
     MatButtonModule,
     MatDatepickerModule,
+    MatNativeDateModule,
   ],
   templateUrl: './model-filter-bar.component.html',
   styleUrls: ['./filter-bar.component.scss']
 })
-export class ModelFilterBarComponent implements OnInit {
-  @Output() filtersChange = new EventEmitter<ModelFilterFormValue>();
+export class ModelFilterBarComponent implements OnInit, OnChanges {
+  @Input() initialFilters!: ModelFilters;
+  @Input() tasks?: string[];                     // Nuevo Input para recibir tareas
+  @Output() filtersChange = new EventEmitter<ModelFilters>();
 
-  // pickers for sort
+  form!: FormGroup;
+
+  // Dropdown options
   sortFieldOptions = sortFieldOptions;
   sortOrderOptions: SelectOption[] = [
     { value: SortOrder.Asc,  label: 'Ascending'  },
     { value: SortOrder.Desc, label: 'Descending' },
   ];
 
-  form!: FormGroup;
-
-  // full lists
-  regionOptions       = regionOptions;
-  licenceOptions      = licenseOptions;
-  libraryOptions      = libraryModelOptions;
+  regionOptions         = regionOptions;
+  licenceOptions        = licenseOptions;
+  libraryOptions        = libraryModelOptions;
   spokenLanguageOptions = languageModelOptions;
-  pipelineTagOptions  = pipelineTagOptions;
-  otherTagOptions     = otherOptions;
-  otherOptions       = otherOptions;
-  datasetOptions     = datasetOptions;
+  otherOptions          = otherOptions;
+  datasetOptions        = datasetOptions;
 
-  // filtered copies for the searchable selects
+  // For searchable dropdowns (if you want an inline filter)
   filteredRegionOptions       : SelectOption[] = [];
   filteredLicenceOptions      : SelectOption[] = [];
   filteredLibraryOptions      : SelectOption[] = [];
   filteredSpokenLangOptions   : SelectOption[] = [];
-  filteredPipelineTagsOptions : SelectOption[] = [];
   filteredOtherOptions        : SelectOption[] = [];
   filteredDatasetOptions      : SelectOption[] = [];
 
-  // models for the inline filters
+  // Models for inline‐search inputs
   regionFilter     = '';
   licFilter        = '';
   libFilter        = '';
   spokenLangFilter = '';
-  pipelineTagFilter= '';
-  otherFilter    = '';
-  datasetFilter  = '';
+  otherFilter      = '';
+  datasetFilter    = '';
 
-  constructor(private fb: FormBuilder) {}
+  constructor(
+    private fb: FormBuilder,
+    private modelsApi: ModelsApiService
+  ) {}
 
   ngOnInit() {
+    // Build the form, matching the ModelFilters interface (menos “tasks”)
     this.form = this.fb.group({
-      regions:        [[]],
-      licences:       [[]],
-      libraries:      [[]],
-      languages:      [[]],
-      other_tags:     [[]],
-      pipeline_tags:  [[]],
-      datasets:       [[]],
-      date_min:       [null],
-      date_max:       [null],
-      downloads_min:  [null],
-      downloads_max:  [null],
-      likes_min:      [null],
-      likes_max:      [null],
-      sort_field:     [SortField.RepositoryId],
-      sort_order:     [SortOrder.Asc],
-      limit:          [10],
-      offset:         [0],
+      regions:       [this.initialFilters?.regions     || []],
+      licences:      [this.initialFilters?.licences    || []],
+      libraries:     [this.initialFilters?.libraries   || []],
+      languages:     [this.initialFilters?.languages   || []],
+      other_tags:    [this.initialFilters?.other_tags  || []],
+      datasets:      [this.initialFilters?.datasets    || []],
+      date_min:      [this.initialFilters?.date_min    || null],
+      date_max:      [this.initialFilters?.date_max    || null],
+      downloads_min: [this.initialFilters?.downloads_min || null],
+      downloads_max: [this.initialFilters?.downloads_max || null],
+      likes_min:     [this.initialFilters?.likes_min   || null],
+      likes_max:     [this.initialFilters?.likes_max   || null],
+      sort_field:     [this.initialFilters?.sort_field   || SortField.RepositoryId],
+      sort_order:     [this.initialFilters?.sort_order   || SortOrder.Asc],
+      limit:         [this.initialFilters?.limit       || 10],
+      offset:        [this.initialFilters?.offset      || 0],
     });
 
-    // seed the filtered‐lists
-    this.filteredRegionOptions     = [...this.regionOptions];
-    this.filteredLicenceOptions    = [...this.licenceOptions];
-    this.filteredLibraryOptions    = [...this.libraryOptions];
-    this.filteredSpokenLangOptions = [...this.spokenLanguageOptions];
-    this.filteredPipelineTagsOptions = [...this.pipelineTagOptions];
-    this.filteredOtherOptions      = [...this.otherOptions];
-    this.filteredDatasetOptions    = [...this.datasetOptions];
+    // Seed the “filtered” arrays so inline‐search works
+    this.filteredRegionOptions       = [...this.regionOptions];
+    this.filteredLicenceOptions      = [...this.licenceOptions];
+    this.filteredLibraryOptions      = [...this.libraryOptions];
+    this.filteredSpokenLangOptions   = [...this.spokenLanguageOptions];
+    this.filteredOtherOptions        = [...this.otherOptions];
+    this.filteredDatasetOptions      = [...this.datasetOptions];
   }
 
-  // whenever a panel opens, clear its inline filter
+  ngOnChanges(changes: SimpleChanges) {
+    // Cuando cambian los initialFilters, parcheamos el form
+    if (changes['initialFilters'] && !changes['initialFilters'].firstChange) {
+      this.form.patchValue({
+        regions:       this.initialFilters.regions    || [],
+        licences:      this.initialFilters.licences   || [],
+        libraries:     this.initialFilters.libraries  || [],
+        languages:     this.initialFilters.languages  || [],
+        other_tags:    this.initialFilters.other_tags || [],
+        datasets:      this.initialFilters.datasets   || [],
+        date_min:      this.initialFilters.date_min   || null,
+        date_max:      this.initialFilters.date_max   || null,
+        downloads_min: this.initialFilters.downloads_min || null,
+        downloads_max: this.initialFilters.downloads_max || null,
+        likes_min:     this.initialFilters.likes_min  || null,
+        likes_max:     this.initialFilters.likes_max  || null,
+        sort_field:     this.initialFilters.sort_field  || SortField.RepositoryId,
+        sort_order:     this.initialFilters.sort_order  || SortOrder.Asc,
+        limit:         this.initialFilters.limit      || 10,
+        offset:        this.initialFilters.offset     || 0,
+      });
+    }
+  }
+
+  // ───────────── Inline‐search para dropdowns ────────────────── //
+
   onRegionOpen(opened: boolean) {
     if (opened) {
       this.regionFilter = '';
@@ -144,13 +168,6 @@ export class ModelFilterBarComponent implements OnInit {
       this.filteredSpokenLangOptions = [...this.spokenLanguageOptions];
     }
   }
-
-  onPipelineOpen(opened: boolean) {
-    if (opened) {
-      this.pipelineTagFilter = '';
-      this.filteredPipelineTagsOptions = [...this.pipelineTagOptions];
-    }
-  }
   onOtherOpen(opened: boolean) {
     if (opened) {
       this.otherFilter = '';
@@ -164,104 +181,143 @@ export class ModelFilterBarComponent implements OnInit {
     }
   }
 
-  // inline‐search logic
   filterRegions() {
     const term = this.regionFilter.toLowerCase();
-    this.filteredRegionOptions = this.regionOptions.filter(
-      o => o.label.toLowerCase().includes(term)
+    this.filteredRegionOptions = this.regionOptions.filter(o =>
+      o.label.toLowerCase().includes(term)
     );
   }
   filterLicences() {
     const term = this.licFilter.toLowerCase();
-    this.filteredLicenceOptions = this.licenceOptions.filter(
-      o => o.label.toLowerCase().includes(term)
+    this.filteredLicenceOptions = this.licenceOptions.filter(o =>
+      o.label.toLowerCase().includes(term)
     );
   }
   filterLibraries() {
     const term = this.libFilter.toLowerCase();
-    this.filteredLibraryOptions = this.libraryOptions.filter(
-      o => o.label.toLowerCase().includes(term)
+    this.filteredLibraryOptions = this.libraryOptions.filter(o =>
+      o.label.toLowerCase().includes(term)
     );
   }
-  
   filterSpokenLanguages() {
     const term = this.spokenLangFilter.toLowerCase();
-    this.filteredSpokenLangOptions = this.spokenLanguageOptions.filter(
-      o => o.label.toLowerCase().includes(term)
+    this.filteredSpokenLangOptions = this.spokenLanguageOptions.filter(o =>
+      o.label.toLowerCase().includes(term)
     );
   }
-
-  filterPipelineTags() {
-    const term = this.pipelineTagFilter.toLowerCase();
-    this.filteredPipelineTagsOptions = this.pipelineTagOptions.filter(
-      o => o.label.toLowerCase().includes(term)
-    );
-  }
-
   filterOtherTags() {
     const term = this.otherFilter.toLowerCase();
-    this.filteredOtherOptions = this.otherOptions.filter(opt =>
-      opt.label.toLowerCase().includes(term)
+    this.filteredOtherOptions = this.otherOptions.filter(o =>
+      o.label.toLowerCase().includes(term)
     );
   }
   filterDatasets() {
     const term = this.datasetFilter.toLowerCase();
-    this.filteredDatasetOptions = this.datasetOptions.filter(opt =>
-      opt.label.toLowerCase().includes(term)
+    this.filteredDatasetOptions = this.datasetOptions.filter(o =>
+      o.label.toLowerCase().includes(term)
     );
   }
 
-  // prepare & emit
-  search() {
+  // ───────────── Emitir “otros” filtros al hacer submit ────────────────── //
+
+  submitFilters() {
     if (this.form.invalid) return;
     const raw = { ...this.form.value } as any;
 
-    // format dates to YYYY-MM-DDTHH:mm:ss
-    if (raw.date_min) raw.date_min = (raw.date_min as Date).toISOString().slice(0,19);
-    else delete raw.date_min;
-    if (raw.date_max) raw.date_max = (raw.date_max as Date).toISOString().slice(0,19);
-    else delete raw.date_max;
+    // Convertir fechas a “YYYY-MM-DDTHH:mm:ss” (si existen)
+    if (raw.date_min) {
+      raw.date_min = (raw.date_min as Date).toISOString().slice(0, 19);
+    } else {
+      delete raw.date_min;
+    }
+    if (raw.date_max) {
+      raw.date_max = (raw.date_max as Date).toISOString().slice(0, 19);
+    } else {
+      delete raw.date_max;
+    }
 
     this.filtersChange.emit(raw);
   }
 
-  // reset everything
+  // ───────────── Exportar CSV (llama al servicio) ────────────────── //
+
+  exportCsv() {
+    if (this.form.invalid) return;
+    const raw = { ...this.form.value } as any;
+
+    // Convertir fechas a “YYYY-MM-DDTHH:mm:ss” (si existen)
+    if (raw.date_min) {
+      raw.date_min = (raw.date_min as Date).toISOString().slice(0, 19);
+    } else {
+      delete raw.date_min;
+    }
+    if (raw.date_max) {
+      raw.date_max = (raw.date_max as Date).toISOString().slice(0, 19);
+    } else {
+      delete raw.date_max;
+    }
+
+    // Incluir tareas recibidas por Input (si existen)
+    if (this.tasks && this.tasks.length > 0) {
+      raw.tasks = [...this.tasks];
+    }
+
+    this.modelsApi.exportCsv(raw).subscribe({
+      next: (blob: Blob) => {
+        const downloadUrl = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = downloadUrl;
+        a.download = 'models_with_tasks_and_tags.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(downloadUrl);
+      },
+      error: (err) => {
+        console.error('Error exporting CSV', err);
+      }
+    });
+  }
+
+  // ───────────── Resetear todos los “otros” filtros ────────────────── //
+
   resetFilters() {
     this.form.reset({
-      regions:        [],
-      licences:       [],
-      libraries:      [],
-      languages:      [],
-      other_tags:     [],
-      pipeline_tags:  [],
-      datasets:       [],
-      date_min:       null,
-      date_max:       null,
-      downloads_min:  null,
-      downloads_max:  null,
-      likes_min:      null,
-      likes_max:      null,
+      regions:       [],
+      licences:      [],
+      libraries:     [],
+      languages:     [],
+      other_tags:    [],
+      datasets:      [],
+      date_min:      null,
+      date_max:      null,
+      downloads_min: null,
+      downloads_max: null,
+      likes_min:     null,
+      likes_max:     null,
       sort_field:     SortField.RepositoryId,
       sort_order:     SortOrder.Asc,
-      limit:          10,
-      offset:         0,
+      limit:         10,
+      offset:        0,
     });
 
-    // reset inline filters
-    this.regionFilter = this.licFilter = this.libFilter = this.spokenLangFilter = this.datasetFilter = this.pipelineTagFilter = this.otherFilter = '';
+    // Limpiar inputs de búsqueda interna
+    this.regionFilter     = '';
+    this.licFilter        = '';
+    this.libFilter        = '';
+    this.spokenLangFilter = '';
+    this.otherFilter      = '';
+    this.datasetFilter    = '';
 
-    // reset filtered‐lists
-    this.filteredRegionOptions     = [...this.regionOptions];
-    this.filteredLicenceOptions    = [...this.licenceOptions];
-    this.filteredLibraryOptions    = [...this.libraryOptions];
-    this.filteredSpokenLangOptions = [...this.spokenLanguageOptions];
+    // Resetear arrays filtrados
+    this.filteredRegionOptions       = [...this.regionOptions];
+    this.filteredLicenceOptions      = [...this.licenceOptions];
+    this.filteredLibraryOptions      = [...this.libraryOptions];
+    this.filteredSpokenLangOptions   = [...this.spokenLanguageOptions];
+    this.filteredOtherOptions        = [...this.otherOptions];
+    this.filteredDatasetOptions      = [...this.datasetOptions];
 
-    this.filteredPipelineTagsOptions = [...this.pipelineTagOptions];
-    this.filteredOtherOptions       = [...this.otherOptions];
-    this.filteredDatasetOptions     = [...this.datasetOptions];
-
-
-    this.filtersChange.emit(this.form.value as ModelFilterFormValue);
+    // Emitir filtros vacíos
+    this.filtersChange.emit(this.form.value as ModelFilters);
   }
 }
-

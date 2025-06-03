@@ -153,6 +153,10 @@ class DatasetResponse(BaseModel):
 class FilterDatasetResponse(BaseModel):
     total_count: int
     list_datasets: List[DatasetResponse]
+    
+class TaskGroup(BaseModel):
+    name: str
+    chips: List[str]
         
         
 """

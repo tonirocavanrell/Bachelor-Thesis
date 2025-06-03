@@ -1,95 +1,65 @@
-import { Component, EventEmitter, Output } from '@angular/core';
-import { NgFor, CommonModule } from '@angular/common';
-import { MatIconModule }     from '@angular/material/icon';
-import { MatInputModule }    from '@angular/material/input';
-import { MatFormFieldModule, MatLabel } from '@angular/material/form-field';
-import { MatChipsModule }    from '@angular/material/chips';
-import { FormsModule }          from '@angular/forms';
+// src/app/components/task-filter/task-filter.component.ts
+
+import { Component, Output, EventEmitter } from '@angular/core';
+import { CommonModule, NgFor }            from '@angular/common';
+import { FormsModule }                    from '@angular/forms';
+
+import { MatIconModule }      from '@angular/material/icon';
+import { MatInputModule }     from '@angular/material/input';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatChipsModule }     from '@angular/material/chips';
+import { TasksApiService } from 'src/app/pages/api/tasks-api.service';
+
+
+interface TaskGroup {
+  name: string;
+  chips: string[];
+}
 
 @Component({
   selector: 'app-task-filter',
   standalone: true,
   imports: [
-    CommonModule, NgFor, FormsModule,
-    MatIconModule, MatInputModule,
-    MatFormFieldModule, MatChipsModule
+    CommonModule,       // for *ngFor
+    NgFor,              // also for *ngFor (explicit)
+    FormsModule,        // for [(ngModel)]
+    MatIconModule,      // for <mat-icon>
+    MatInputModule,     // for <input matInput>
+    MatFormFieldModule, // for <mat-form-field>
+    MatChipsModule      // <<< without this, <mat-chip-list> and <mat-chip> are unknown
   ],
   templateUrl: './task-filter.component.html',
-  styleUrls:  ['./task-filter.component.scss']
+  styleUrls: ['./task-filter.component.scss']
 })
 export class TaskFilterComponent {
   @Output() tasksChange = new EventEmitter<string[]>();
 
-  query = '';
   active = new Set<string>();
 
-  taskGroups = [
-    {
-      name : 'Software Development',
-      chips: [
-        'Code generation',
-        'Code completion',
-        'Data analysis',
-        'Program synthesis',
-        'Code understanding',
-        'Code summarization',
-        'Code translation',
-        'Code search',
-        'API recommendation',
-        'Code comment generation',
-        'Code representation',
-        'Instruction generation',
-        'Code recommendation',
-        'Type inference',
-        'Code editing'
-      ]
-    },
-    {
-      name : 'Software maintenance',
-      chips: [
-        'Sentiment analysis',
-        'Debugging',
-        'Code review',
-        'Program repair',
-        'Code clone detection',
-        'Code revision',
-        'Duplicate bug report detection'
-      ]
-    },
-    {
-      name : 'Software quality assurance',
-      chips: [
-        'Test generation',
-        'Defect detection',
-        'Decompilation',
-        'Vulnerability detection',
-        'Testing automation',
-        'Verification',
-        'Static analysis',
-        'Test prediction'
-      ]
-    },
-    {
-      name : 'Software design',
-      chips: [
-        'Rapid prototyping',
-        'System design'
-      ]
-    },
-    {
-      name : 'Requirements engineering',
-      chips: [
-        'Requirements classification'
-      ]
-    },
-    {
-      name : 'Software management',
-      chips: []           // (no specific chips shown in the screenshot)
-    }
-  ];
+  allTasks: TaskGroup[] = [];
+  filteredTaskGroups: TaskGroup[] = [];
+
+  constructor(private tasksApi: TasksApiService) {}
+
+  ngOnInit() {
+    this.tasksApi.getTaskFilters().subscribe({
+      next: (groups: TaskGroup[]) => {
+        this.allTasks = groups;
+        // En un principio mostramos todos
+        this.filteredTaskGroups = [...this.allTasks];
+      },
+      error: (err) => {
+        console.error('Error al cargar grupos de tareas', err);
+      }
+    });
+  }
 
   toggle(chip: string) {
-    this.active.has(chip) ? this.active.delete(chip) : this.active.add(chip);
-    this.tasksChange.emit([...this.active]);
+    if (this.active.has(chip)) {
+      this.active.delete(chip);
+    } else {
+      this.active.add(chip);
+    }
+    this.tasksChange.emit(Array.from(this.active));
   }
 }

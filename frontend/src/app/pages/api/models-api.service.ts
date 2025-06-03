@@ -6,6 +6,7 @@ import { environment } from 'src/environment/environment.prod';
 import { OtherTag, PipelineTag, SortField, SortOrder } from 'src/app/models/tags';
 
 export interface ModelFilters {
+  tasks?:         string[];
   regions?:       string[];
   licences?:      string[];
   languages?:     string[];
@@ -18,8 +19,8 @@ export interface ModelFilters {
   downloads_max?: number,
   likes_min?:     number,
   likes_max?:     number,
-  sortField?:     SortField;
-  sortOrder?:     SortOrder;
+  sort_field?:     SortField;
+  sort_order?:     SortOrder;
   datasets?:      string[];
   limit?:         number;
   offset?:        number;
@@ -28,28 +29,53 @@ export interface ModelFilters {
 @Injectable({ providedIn: 'root' })
 export class ModelsApiService {
   private readonly BASE = `${environment.apiUrl}/filter/models`;
-  
+
   constructor(private http: HttpClient) {}
 
+  /** GET /filter/models?… */
   list(filters: ModelFilters = {}): Observable<RawModelsResponse> {
     let params = new HttpParams();
     Object.entries(filters).forEach(([key, value]) => {
       if (Array.isArray(value)) {
-        value.forEach(v => (params = params.append(key, v)));
+        value.forEach(v => {
+          let toAppend = v;
+          if (key === 'pipeline_tags') {
+            toAppend = (v as string)
+              .split(' ')
+              .map((w: string) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+              .join(' ');
+          }
+          params = params.append(key, toAppend);
+        });
       } else if (value != null) {
         params = params.set(key, value.toString());
       }
     });
-  
     return this.http.get<RawModelsResponse>(this.BASE, { params });
   }
-// TODO: uncomment when the backend is ready
-  // searchByName(name: string, limit = 10, offset = 0): Observable<RawModelsResponse> {
-  //   const params = new HttpParams()
-  //     .set('q', name)
-  //     .set('limit', limit.toString())
-  //     .set('offset', offset.toString());
 
-  //   return this.http.get<RawModelsResponse>('/models/search', { params });
-  // }
+  /** GET /filter/models/export_csv?…  returns a Blob (CSV) */
+  exportCsv(filters: ModelFilters = {}): Observable<Blob> {
+    let params = new HttpParams();
+    Object.entries(filters).forEach(([key, value]) => {
+      if (Array.isArray(value)) {
+        value.forEach(v => {
+          let toAppend = v;
+          if (key === 'pipeline_tags') {
+            toAppend = (v as string)
+              .split(' ')
+              .map((w: string) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+              .join(' ');
+          }
+          params = params.append(key, toAppend);
+        });
+      } else if (value != null) {
+        params = params.set(key, value.toString());
+      }
+    });
+    return this.http.get(`${this.BASE}/export_csv`, {
+      params,
+      responseType: 'blob'
+    });
+  }
 }
