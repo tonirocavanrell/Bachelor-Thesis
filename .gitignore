@@ -17,6 +17,7 @@ backend/app/router/__pycache__
 backend/app/scripts/__pycache__
 backend/app/utils/__pycache__
 backend/app/utils/scripts/__pycache__
+backend/app/service/__pycache__
 
 # Ignore miscellaneous files
 PATH.txt
