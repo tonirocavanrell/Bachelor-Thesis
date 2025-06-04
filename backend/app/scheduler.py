@@ -1,5 +1,5 @@
 import logging
-from apscheduler.schedulers.background import BackgroundScheduler
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.interval import IntervalTrigger
 import datetime
 
@@ -7,7 +7,7 @@ from app.utils.update_db import update_db
 
 log = logging.getLogger('uvicorn')
 
-scheduler = BackgroundScheduler()
+scheduler = AsyncIOScheduler()
 
 async def generate_job():
     log.info("Cron job executed")
@@ -23,8 +23,9 @@ async def start_scheduler():
 
     trigger = IntervalTrigger(
         days=1,
-        start_date=datetime.datetime.now()
+        start_date=first_run
     )
+
     scheduler.add_job(
         generate_job,
         trigger=trigger,
