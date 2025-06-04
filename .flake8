@@ -1,10 +1,13 @@
 # .flake8
 [flake8]
 max-line-length = 120
+  # E501 line too long
+  # W292 no newline at end of file
+  # E272 multiple spaces before keyword
 ignore =
-    E501,  # line too long
-    W292,  # no newline at end of file
-    E272   # multiple spaces before keyword
+    E501,
+    W292,
+    E272 
 exclude =
     migrations/,
     __pycache__/
