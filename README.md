@@ -1,34 +1,104 @@
 # ML-AssetSelection
 
-ML-AssetSelection is a full-stack application that simplifies the discovery and management of Machine Learning repositories for specific software engineering tasks. Its robust Spring Boot backend processes and serves repository data, while the integrated frontend delivers a user-friendly interface for browsing and interacting with repositories. Containerized using Docker Compose, ML-AssetSelection ensures consistency across development and production environments.
+ML-AssetSelection is a full-stack application that simplifies the discovery and management of Machine Learning repositories for specific software engineering tasks. Its Python-based FastAPI backend uses SQLModel for data modeling and serves repository data via RESTful endpoints, while the Angular frontend delivers a user-friendly interface for browsing and interacting with repositories. Containerized using Docker Compose, ML-AssetSelection ensures consistency across development and production environments.
 
 ## Overview
 
-This repository contains a full-stack application with the following components:
+This repository contains:
 
 - **Backend:**  
-  A Java-based service built with [Spring Boot](https://spring.io/projects/spring-boot) and Maven. It handles core business logic and API endpoints.
-  
+  A Python service built with [FastAPI](https://fastapi.tiangolo.com/) and [SQLModel](https://sqlmodel.tiangolo.com/). It handles core business logic, data persistence, and exposes REST endpoints.
+
 - **Frontend:**  
-  A web application that serves as the user interface. The code for this component resides in the `frontend` folder.
+  An Angular web application serving as the user interface. All frontend code resides in the `frontend/` folder.
+
+- **Database:**
+  A PostgreSQL database defined in the Docker compose.
 
 - **Docker Compose:**  
-  A `docker-compose.yml` file is provided to simplify running the application in a containerized environment.
+  A `docker-compose.yml` file is provided to spin up both backend and frontend containers (along with a database) in one command.
 
 ## Prerequisites
 
-Before you begin, ensure you have the following installed:
+Ensure you have the following installed on your machine:
 
 - [Git](https://git-scm.com/)
-- [Java JDK 11+](https://www.oracle.com/java/technologies/javase-jdk11-downloads.html) (or the version your project requires)
-- [Maven](https://maven.apache.org/) for building the backend
-- [Docker](https://www.docker.com/) and [Docker Compose](https://docs.docker.com/compose/) for containerized deployment
+- [Docker](https://www.docker.com/) and [Docker Compose](https://docs.docker.com/compose/)
+- **For local development without Docker:**
+  - [Python 3.9+](https://www.python.org/downloads/)  
+    - It’s recommended to use a virtual environment (e.g., `venv` or `conda`)
+  - [Node.js 14+](https://nodejs.org/) and [npm](https://www.npmjs.com/) (or [Yarn](https://yarnpkg.com/))
+  - [Angular CLI](https://angular.io/cli) (`npm install -g @angular/cli`)
 
 ## Getting Started
 
-### Clone the Repository
+Now you will see how to deploy locally the project.
+---
 
-Clone this repository to your local machine, enter to the root project directory and run:
+### Run with Docker Compose
 
-```bash
-docker compose up -d --build
+1. **Clone the repository**  
+   ```bash
+   git clone https://github.com/your-username/ML-AssetSelection.git
+   cd ML-AssetSelection
+   ```
+
+2. **Build and start all services**  
+   ```bash
+   docker compose up -f docker-compose-local.yml -d --build
+   ```
+
+  This command will:
+
+    - Build the backend image (FastAPI + SQLModel)
+
+    - Build the frontend image (Angular)
+
+    - Spin up a PostgreSQL database (or your configured database)
+
+    - Start all three containers in detached mode
+
+3. **Access the application**
+
+    - Frontend: http://localhost:4200
+
+    - Backend OpenAPI docs: http://localhost:8000/docs
+
+4. **Stop the services**
+
+   ```bash
+   docker compose down
+   ```
+
+### Configuration needed
+
+- Create a .env.local file in the root directory and pasthe the following:
+   ```bash
+    POSTGRES_USER=mlasset
+    POSTGRES_PASSWORD=mlasset
+    DB_HOST=db
+    DB_PORT=5432
+    POSTGRES_DB=mlasset
+
+    DATABASE_URL=postgresql+asyncpg://mlasset:mlasset@db:5432/mlasset
+
+    API_URL=http://localhost:8000
+
+    HF_ACCESS_TOKEN=your_hf_access_token
+    GEMINI_TOKEN=your_gemini_token
+   ```
+
+   Adjust the DATABASE_URL to match your PostgreSQL credentials and host. When running with Docker Compose, the service name db resolves to the PostgreSQL container.
+
+- Angular Environment (frontend/src/environments/environment.ts)
+   
+   ```bash
+    export const environment = {
+      production: false,
+      apiUrl: 'http://localhost:8000'
+    };
+   ```
+
+---
+
+_Last updated: June 2025_
