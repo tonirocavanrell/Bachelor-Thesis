@@ -1,0 +1,64 @@
+# .github/workflows/deploy.yml
+name: Deploy vía SSH a Docker Compose (sin Docker Hub)
+
+# 1) Triggered when a push to deploy branch occurs
+on:
+  push:
+    branches:
+      - deploy
+
+jobs:
+  deploy:
+    name: 🚀 Deploy to server
+    runs-on: ubuntu-latest
+
+    # 2) Only run if the event is a push to deploy branch
+    if: github.event_name == 'push' && github.ref == 'refs/heads/deploy'
+
+    steps:
+      # 2.1) Clonar el código (no estrictamente necesario para el build, 
+      #       pero se suele incluir por convención)
+      - name: Checkout del repositorio
+        uses: actions/checkout@v3
+
+      # 2.2) Configure key SSH para conectar al serto connect to server
+      - name: Configure key SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+
+          # Add known hosts to avoid SSH prompts
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      # 2.3) Connect to the server via SSH and execute deployment commands
+      - name: Execute deployment commands via SSH
+        run: |
+          ssh -o StrictHostKeyChecking=yes \
+              -i ~/.ssh/id_rsa \
+              antoni.roca.vanrell@mlassetselection.essi.upc.edu << 'EOF'
+            set -e
+
+            # 2.3.1) Go to the project directory
+            cd ~/ML-AssetSelection/
+
+            # 2.3.2) Update the deploy branch on the server
+            git pull origin deploy
+
+            # 2.3.3) Rebuild and restar the Docker containers
+            docker compose -f docker-compose.yml up -d --build
+
+            # 2.3.4) Show the status of the containers
+            docker compose -f docker-compose.yml ps
+          EOF
+
+      # 2.4) Notificar éxito
+      - name: Notify success
+        if: success()
+        run: echo "✅ Despliegue completado correctamente en el servidor."
+
+      # 2.5) Notificar fallo
+      - name: Notify failure
+        if: failure()
+        run: echo "❌ Hubo un error en el despliegue."

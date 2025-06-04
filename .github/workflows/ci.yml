@@ -1,0 +1,55 @@
+# .github/workflows/ci.yml
+name: CI – Tests Backend & Frontend (sin Docker Hub)
+
+# Se desencadena en cada push a main
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  run-tests:
+    name: 🧪 Execute tests
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        service: [ backend, frontend ]
+
+    steps:
+      # 1) Get code from repository
+      - name: Checkout del repositorio
+        uses: actions/checkout@v3
+
+      # 2) If backend: setup + lint + pytest
+      - name: Setup & tests - Backend (FastAPI + SQLModel)
+        if: matrix.service == 'backend'
+        run: |
+          # Create and activate venv
+          python -m venv .venv
+          source .venv/bin/activate
+
+          # Install dependencies
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+          # Lint with flake8
+          pip install flake8
+          flake8 backend/
+
+          # Tests with pytest
+          pip install pytest pytest-asyncio
+          pytest backend/tests/ --maxfail=1 --disable-warnings -q
+
+      # 3) If frontend: npm install + lint + tests
+      - name: Setup & tests - Frontend (Angular)
+        if: matrix.service == 'frontend'
+        run: |
+          cd frontend
+          npm install
+
+          # Lint Angular
+          npm run lint
+
+          # Tests (Karma/Jasmine o Jest)
+          npm test -- --watch=false --browsers=ChromeHeadless
