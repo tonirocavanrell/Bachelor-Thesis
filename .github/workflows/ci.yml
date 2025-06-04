@@ -1,5 +1,5 @@
 # .github/workflows/ci.yml
-name: CI – Tests Backend & Frontend (sin Docker Hub)
+name: CI - Tests Backend & Frontend
 
 # Se desencadena en cada push a main
 on:
