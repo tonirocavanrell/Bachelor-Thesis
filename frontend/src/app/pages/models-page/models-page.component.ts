@@ -10,7 +10,6 @@ import { TaskFilterComponent }             from 'src/app/components/task-filter/
 import { ModelCardComponent, ModelSummary } from 'src/app/components/model-card/model-card.component';
 import { ModelFilters, ModelsApiService }  from '../api/models-api.service';
 import { ResponsiveService } from 'src/app/services/responsive.service';
-import { SortField, SortOrder } from 'src/app/models/tags';
 import { ModelFilterBarComponent } from 'src/app/components/filter-bar/model-filter-bar.component';
 import { RawModelsResponse } from '../api/models.api';
 

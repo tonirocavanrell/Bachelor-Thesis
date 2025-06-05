@@ -69,7 +69,7 @@ export class DatasetPageComponent {
     });
   }
 
-  private processData(data: any[]) {
+  private processData(data: any[]) { // eslint-disable-line @typescript-eslint/no-explicit-any
     const summaries: DatasetSummary[] = data
       .map(m => ({
         datasetId:   m.dataset_id,

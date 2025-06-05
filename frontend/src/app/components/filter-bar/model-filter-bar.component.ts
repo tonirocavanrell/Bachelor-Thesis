@@ -13,7 +13,7 @@ import { MatNativeDateModule }  from '@angular/material/core';
 import { MatIconModule }        from '@angular/material/icon';
 import { MatButtonModule }      from '@angular/material/button';
 
-import { SortField, SortOrder, OtherTag } from 'src/app/models/tags';
+import { SortField, SortOrder } from 'src/app/models/tags';
 import {
   sortFieldOptions,
   regionOptions,
@@ -221,7 +221,7 @@ export class ModelFilterBarComponent implements OnInit, OnChanges {
 
   submitFilters() {
     if (this.form.invalid) return;
-    const raw = { ...this.form.value } as any;
+    const raw = { ...this.form.value } as any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
     if (raw.date_min) {
       raw.date_min = (raw.date_min as Date).toISOString().slice(0, 19);
@@ -241,7 +241,7 @@ export class ModelFilterBarComponent implements OnInit, OnChanges {
 
   exportCsv() {
     if (this.form.invalid) return;
-    const raw = { ...this.form.value } as any;
+    const raw = { ...this.form.value } as any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
     // Normalize date_min
     if (raw.date_min) {
