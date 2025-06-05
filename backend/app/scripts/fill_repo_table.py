@@ -1,6 +1,5 @@
 import asyncio
 import csv
-from datetime import datetime
 import os
 import sys
 from dateutil.parser import isoparse

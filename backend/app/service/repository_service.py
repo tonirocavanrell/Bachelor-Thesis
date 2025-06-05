@@ -4,10 +4,9 @@ from io import StringIO
 from typing import List, Optional
 
 from fastapi import Query
-from sqlmodel import select
 from sqlalchemy.orm import aliased
 
-from app.models.sql_models import OtherTag, PipelineTag, Repository, RepositoryTagLink, SortField, SortOrder, Tag
+from app.models.sql_models import OtherTag, PipelineTag, RepositoryTagLink, SortField, SortOrder, Tag
 from app.dao import repository_dao
 
 
@@ -18,8 +17,8 @@ def build_model_query(
     libraries: Optional[List[str]] = Query(None),
     tasks: Optional[List[str]] = Query(None),
     pipeline_tags: Optional[List[PipelineTag]] = Query(None),
-    other_tags:     Optional[List[OtherTag]]   = Query(None),
-    datasets:       Optional[List[str]]        = Query(None),
+    other_tags: Optional[List[OtherTag]] = Query(None),
+    datasets: Optional[List[str]] = Query(None),
     date_min: Optional[datetime] = Query(None),
     date_max: Optional[datetime] = Query(None),
     downloads_min: Optional[int] = Query(None),
@@ -101,9 +100,6 @@ def build_model_query(
     
     return query
 
-
-from io import StringIO
-import csv
 
 def csv_generator(grouped):
     buffer = StringIO()

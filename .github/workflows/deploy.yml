@@ -1,19 +1,18 @@
-# .github/workflows/deploy.yml
 name: Deploy vía SSH a Docker Compose (sin Docker Hub)
 
 # 1) Triggered when a push to deploy branch occurs
 on:
   push:
     branches:
-      - deploy
+      - main
 
 jobs:
-  deploy:
+  main:
     name: 🚀 Deploy to server
     runs-on: ubuntu-latest
 
     # 2) Only run if the event is a push to deploy branch
-    if: github.event_name == 'push' && github.ref == 'refs/heads/deploy'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
     steps:
       # 2.1) Clonar el código (no estrictamente necesario para el build, 
@@ -44,7 +43,7 @@ jobs:
             cd ~/ML-AssetSelection/
 
             # 2.3.2) Update the deploy branch on the server
-            git pull origin deploy
+            git pull origin main
 
             # 2.3.3) Rebuild and restar the Docker containers
             docker compose -f docker-compose.yml up -d --build

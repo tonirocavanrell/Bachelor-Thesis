@@ -1,14 +1,7 @@
 import os
-import datetime
 import logging
 import re
 import google.generativeai as genai
-from typing import Optional
-from sqlmodel import select
-from sqlalchemy.exc import SQLAlchemyError
-
-from app.db import db
-from app.models.mdl_staging_models import HFModelStaging
 
 from app.utils.utils_funcs import get_abstract
 from app.utils.scripts.get_mdls_tasks_readme import get_readme
@@ -32,8 +25,6 @@ async def get_reasoning(
     3) Build a single prompt, call Gemini, and parse “Decision” vs “Reasoning.”
     4) If Decision == “No”, return None. Otherwise return the reasoning string.
     """
-    
-
     # 1) Load the static prompt
     if not os.path.isfile(prompt_path):
         log.error(f"Prompt file not found at: {prompt_path}")
@@ -58,11 +49,11 @@ async def get_reasoning(
     # 4) Call Gemini
     try:
         safety_settings = [
-            {"category": "HARM_CATEGORY_DANGEROUS",       "threshold": "BLOCK_NONE"},
-            {"category": "HARM_CATEGORY_HARASSMENT",      "threshold": "BLOCK_NONE"},
-            {"category": "HARM_CATEGORY_HATE_SPEECH",     "threshold": "BLOCK_NONE"},
-            {"category": "HARM_CATEGORY_SEXUALLY_EXPLICIT","threshold": "BLOCK_NONE"},
-            {"category": "HARM_CATEGORY_DANGEROUS_CONTENT","threshold": "BLOCK_NONE"},
+            {"category": "HARM_CATEGORY_DANGEROUS", "threshold": "BLOCK_NONE"},
+            {"category": "HARM_CATEGORY_HARASSMENT", "threshold": "BLOCK_NONE"},
+            {"category": "HARM_CATEGORY_HATE_SPEECH", "threshold": "BLOCK_NONE"},
+            {"category": "HARM_CATEGORY_SEXUALLY_EXPLICIT", "threshold": "BLOCK_NONE"},
+            {"category": "HARM_CATEGORY_DANGEROUS_CONTENT", "threshold": "BLOCK_NONE"},
         ]
         response = gemini.generate_content(full_prompt, safety_settings=safety_settings)
         text = response.text.strip()

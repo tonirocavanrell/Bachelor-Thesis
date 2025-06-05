@@ -19,7 +19,7 @@ interface NavLink {
   styleUrls: ['./header.component.scss']
 })
 export class HeaderComponent {
-  @Output() search = new EventEmitter<string>();
+  @Output() searchEvent = new EventEmitter<string>();
   searchTerm = '';
 
   navLinks: NavLink[] = [
@@ -33,7 +33,7 @@ export class HeaderComponent {
     const q = this.searchTerm.trim();
     if (!q) return;
     // emit or navigate
-    this.search.emit(q);
+    this.searchEvent.emit(q);
     this.router.navigate(['/models'], { queryParams: { q } });
   }
 

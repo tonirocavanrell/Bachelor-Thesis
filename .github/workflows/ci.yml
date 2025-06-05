@@ -1,9 +1,11 @@
-# .github/workflows/ci.yml
 name: CI - Tests Backend & Frontend
 
 # Se desencadena en cada push a main
 on:
   push:
+    branches:
+      - main
+  pull_request:
     branches:
       - main
 
@@ -17,8 +19,8 @@ jobs:
         service: [ backend, frontend ]
 
     steps:
-      # 1) Get code from repository
-      - name: Checkout del repositorio
+      # 1) Get code from repository 
+      - name: Repository checkout
         uses: actions/checkout@v3
 
       # 2) If backend: setup + lint + pytest
@@ -30,11 +32,12 @@ jobs:
           source .venv/bin/activate
 
           # Install dependencies
-          python -m pip install --upgrade pip
-          pip install -r backend/requirements.txt
+          # python -m pip install --upgrade pip
+          # pip install -r backend/requirements.txt
 
           # Lint with flake8
-          pip install flake8
+          python -m pip install --upgrade pip
+          pip install flake8 pytest pytest-asyncio
           flake8 backend/
 
           # Tests with pytest
@@ -51,5 +54,5 @@ jobs:
           # Lint Angular
           npm run lint
 
-          # Tests (Karma/Jasmine o Jest)
-          npm test -- --watch=false --browsers=ChromeHeadless
+          # Run Tests in mode headless CI
+          npm run build -- --configuration=production

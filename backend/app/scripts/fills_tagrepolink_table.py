@@ -1,6 +1,6 @@
 import ast
 import csv
-from sqlmodel import Session, SQLModel, select
+from sqlmodel import select
 
 import asyncio
 import os
@@ -11,7 +11,7 @@ backend_root = os.path.abspath(os.path.join(script_dir, "../.."))
 sys.path.append(backend_root)
 
 from app.db import db
-from app.models.sql_models import Repository, RepositoryTagLink, RepositoryTaskLink, Tag, Task
+from app.models.sql_models import Repository, RepositoryTagLink, Tag
 
 
 def parse_tag(raw_tag: str) -> str:

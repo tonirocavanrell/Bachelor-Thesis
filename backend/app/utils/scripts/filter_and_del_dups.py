@@ -1,9 +1,5 @@
-import os
-import csv
 import logging
-import asyncio
 from concurrent.futures import ThreadPoolExecutor
-from collections import defaultdict
 import uuid
 
 import pandas as pd
@@ -21,6 +17,7 @@ from app.utils.scripts.get_mdls_tasks_readme import get_readme
 load_dotenv()
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger(__name__)
+
 
 def process_model(model_id):
     return get_readme(model_id)
@@ -51,7 +48,7 @@ def detect_similar_cards(model_ids, model_cards, threshold=0.99):
             duplicates.add(c)
 
     log.info("Number of duplicates about to be deleted: %d", len(duplicates))
-    return { model_ids[i] for i in duplicates }
+    return {model_ids[i] for i in duplicates}
 
 
 async def delete_duplicated_models(duplicated_models):
@@ -77,8 +74,8 @@ async def filter_dups(run_id: uuid.UUID):
     df = pd.DataFrame(rows, columns=["Model ID", "SE Tasks Found"])
     grouped = (
         df.groupby("Model ID")["SE Tasks Found"]
-          .agg(lambda s: ", ".join(sorted(set(s))))
-          .reset_index()
+        .agg(lambda s: ", ".join(sorted(set(s))))
+        .reset_index()
     )
     model_ids = grouped["Model ID"].tolist()
     log.info("%d unique models after filtering placeholders", len(model_ids))
@@ -88,7 +85,7 @@ async def filter_dups(run_id: uuid.UUID):
     with ThreadPoolExecutor() as exe:
         for model_id, readme_content, status in exe.map(process_model, model_ids):
             model_cards.append(readme_content or "")
-            log.info("Fetched %s: %s", model_id, 'OK' if readme_content else status)
+            log.info("Fetched %s: %s", model_id, "OK" if readme_content else status)
 
     # Step 3: detect duplicates
     duplicated_models = set()

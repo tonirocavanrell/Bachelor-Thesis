@@ -93,8 +93,7 @@ async def populate_staging_from_raw(run_id: uuid.UUID) -> None:
 
         if iso_ts:
             if isinstance(iso_ts, str):
-                created_at = datetime.datetime.fromisoformat(iso_ts.rstrip("Z")) \
-                                    .replace(tzinfo=datetime.timezone.utc)
+                created_at = datetime.datetime.fromisoformat(iso_ts.rstrip("Z")).replace(tzinfo=datetime.timezone.utc)
             elif isinstance(iso_ts, datetime.datetime):
                 if iso_ts.tzinfo is None:
                     created_at = iso_ts.replace(tzinfo=datetime.timezone.utc)
@@ -138,10 +137,9 @@ async def populate_staging_from_raw(run_id: uuid.UUID) -> None:
             result = await get_reasoning(model_id, prompt_path)
             if result is None:
                 continue
-            
 
             reasoning, decision = result
-            
+
             log.info(f"Decision for {model_id} is {decision} because: {reasoning}")
             if decision == "yes":
                 staging = HFModelStaging(
@@ -176,4 +174,3 @@ async def populate_staging_from_raw(run_id: uuid.UUID) -> None:
                     )
 
         log.info(f"Finished populating hf_models_staging for run_id={run_id}")
-

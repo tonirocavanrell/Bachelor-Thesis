@@ -1,16 +1,15 @@
 <div class="wrapper">
-  
-    <div class="body">
-      <h3 (click)="openOnHuggingFace()" class="model-btn">
-        {{ model.modelId }}
-      </h3>
-        <p class="meta">
-          <ng-container *ngIf="model.createdAt as dt">
-            Created: {{ dt | date:'short' }}
-          </ng-container>
-          • <mat-icon inline>download</mat-icon> {{ model.downloads | number }}
-          • <mat-icon inline>favorite</mat-icon> {{ model.likes | number }}
-          • <mat-icon inline>memory</mat-icon> {{ model.size | number }} bytes
-        </p>
-    </div>
+  <div class="body">
+    <button type="button" class="model-btn" (click)="openOnHuggingFace()">
+      <h3 class="model-title">{{ model.modelId }}</h3>
+    </button>
+    <p class="meta">
+      <ng-container *ngIf="model.createdAt as dt">
+        Created: {{ dt | date:'short' }}
+      </ng-container>
+      • <mat-icon inline>download</mat-icon> {{ model.downloads | number }}
+      • <mat-icon inline>favorite</mat-icon> {{ model.likes | number }}
+      • <mat-icon inline>memory</mat-icon> {{ model.size | number }} bytes
+    </p>
+  </div>
 </div>

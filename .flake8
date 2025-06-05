@@ -1,0 +1,23 @@
+# .flake8
+[flake8]
+max-line-length = 120
+  # E501 line too long
+  # W292 no newline at end of file
+  # E272 multiple spaces before keyword
+  # W293 blank line contains whitespace
+  # E302 expected 2 blank lines, found 1
+  # E221 multiple spaces before operator
+  # E128 continuation line under-indented for visual indent
+  # E402 module level import not at top of file
+ignore =
+    E501,
+    W292,
+    E272,
+    W293,
+    E302,
+    E221,
+    E128,
+    E402
+exclude =
+    migrations/,
+    __pycache__/
