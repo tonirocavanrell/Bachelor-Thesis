@@ -194,9 +194,7 @@ entries = ",\n".join(
     for _, row in df.iterrows()
 )
 ts_array = (
-    "export const languageOptions: SelectOption[] = [\n"
-    + entries +
-    "\n];"
+    "export const languageOptions: SelectOption[] = [\n" + entries + "\n];"
 )
 
 print(ts_array)

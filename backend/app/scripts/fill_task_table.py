@@ -1,8 +1,5 @@
 import csv
-import json
-import requests
-from sqlalchemy import text
-from sqlmodel import Session, SQLModel, select
+from sqlmodel import select
 
 import asyncio
 import os
@@ -43,10 +40,9 @@ def main():
     # db.init()
     # db.create_all()
 
-    
     csv_path_dataset = "/app/csv-files/ds_with_tasks_preprocessed_mapped_HF_merged_LLM.csv"
     csv_path_model = "/app/csv-files/mdls_with_tasks_preprocessed_mapped_HF_merged_LLM.csv"
-    
+
     db.init()
     asyncio.run(process_repository_tasks(csv_path_dataset))
     db.init()

@@ -1,5 +1,5 @@
 import csv
-from sqlmodel import Session, SQLModel, select
+from sqlmodel import select
 import asyncio
 import os
 import sys

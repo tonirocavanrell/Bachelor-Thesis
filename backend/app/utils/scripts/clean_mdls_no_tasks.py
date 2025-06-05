@@ -2,7 +2,7 @@
 import logging
 import uuid
 
-from sqlmodel import Session, delete
+from sqlmodel import delete
 from app.db import db
 from app.models.mdl_staging_models import HFModelRaw
 

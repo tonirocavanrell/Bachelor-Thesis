@@ -1,17 +1,13 @@
 import logging
 import uuid
-import pandas as pd
 import re
 import requests
-import os
 
 from huggingface_hub import HfApi
-from multiprocessing.pool import ThreadPool
 from threading import Semaphore
-from multiprocessing import cpu_count
 
 from dotenv import load_dotenv
-from sqlmodel import col, delete, select
+from sqlmodel import delete, select
 
 from app.utils.scripts.get_mdls_tasks_readme import get_readme
 from app.utils.utils_funcs import get_abstract
@@ -68,7 +64,7 @@ async def is_logging_model(model_id: str) -> bool:
     ]
     exclude_regex = re.compile("|".join(exclude_patterns))
     for m in re.finditer(r'\blog\b', text):
-        ctx = text[max(0, m.start()-30): m.start()+30]
+        ctx = text[max(0, m.start() - 30): m.start() + 30]
         if not exclude_regex.search(ctx):
             return True
     return False
@@ -91,7 +87,7 @@ async def is_debug_model(model_id: str) -> bool:
     ]
     exclude_regex = re.compile("|".join(exclude_patterns))
     for m in re.finditer(r'\bdebug\b', text):
-        ctx = text[max(0, m.start()-1): m.start()+20]
+        ctx = text[max(0, m.start() - 1): m.start() + 20]
         if not exclude_regex.search(ctx):
             return True
     return False
@@ -117,7 +113,7 @@ async def update_mdls_tasks(row_id, new_tasks):
 
 TASK_CHECKERS = {
     "Debugging": is_debug_model,
-    "Coding":   is_coding_model,
+    "Coding": is_coding_model,
     "Logging": is_logging_model
 }
 

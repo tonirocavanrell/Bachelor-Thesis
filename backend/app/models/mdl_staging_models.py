@@ -3,10 +3,10 @@ import uuid
 from datetime import datetime
 
 from sqlmodel import SQLModel, Field, Column, UniqueConstraint, DateTime
-from sqlalchemy import INTEGER
-from sqlalchemy.dialects.postgresql import UUID, JSONB, TIMESTAMP, TEXT, FLOAT
+from sqlalchemy.dialects.postgresql import JSONB, TIMESTAMP, TEXT, FLOAT
 
 class HFModelStaging(SQLModel, table=True):
+
     __tablename__ = "hf_models_staging"
 
     # Surrogate primary key for unique rows

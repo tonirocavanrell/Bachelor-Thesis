@@ -218,13 +218,11 @@ export class ModelFilterBarComponent implements OnInit, OnChanges {
     );
   }
 
-  // ───────────── Emitir “otros” filtros al hacer submit ────────────────── //
 
   submitFilters() {
     if (this.form.invalid) return;
     const raw = { ...this.form.value } as any;
 
-    // Convertir fechas a “YYYY-MM-DDTHH:mm:ss” (si existen)
     if (raw.date_min) {
       raw.date_min = (raw.date_min as Date).toISOString().slice(0, 19);
     } else {
@@ -239,25 +237,37 @@ export class ModelFilterBarComponent implements OnInit, OnChanges {
     this.filtersChange.emit(raw);
   }
 
-  // ───────────── Exportar CSV (llama al servicio) ────────────────── //
+  // ───────────── Export CSV ────────────────── //
 
   exportCsv() {
     if (this.form.invalid) return;
     const raw = { ...this.form.value } as any;
 
-    // Convertir fechas a “YYYY-MM-DDTHH:mm:ss” (si existen)
+    // Normalize date_min
     if (raw.date_min) {
-      raw.date_min = (raw.date_min as Date).toISOString().slice(0, 19);
+      // If it’s not already a Date, try building a Date
+      let maybeDate = raw.date_min;
+      if (!(maybeDate instanceof Date)) {
+        maybeDate = new Date(maybeDate);
+      }
+      // Now that maybeDate is a Date, format to ISO (no timezone) or slice if needed
+      raw.date_min = maybeDate.toISOString().slice(0, 19);
     } else {
       delete raw.date_min;
     }
+
+    // Normalize date_max
     if (raw.date_max) {
-      raw.date_max = (raw.date_max as Date).toISOString().slice(0, 19);
+      let maybeDate = raw.date_max;
+      if (!(maybeDate instanceof Date)) {
+        maybeDate = new Date(maybeDate);
+      }
+      raw.date_max = maybeDate.toISOString().slice(0, 19);
     } else {
       delete raw.date_max;
     }
 
-    // Incluir tareas recibidas por Input (si existen)
+    // If tasks were passed in from @Input()
     if (this.tasks && this.tasks.length > 0) {
       raw.tasks = [...this.tasks];
     }

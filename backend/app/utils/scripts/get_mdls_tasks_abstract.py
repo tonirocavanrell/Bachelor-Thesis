@@ -146,5 +146,3 @@ async def get_models_abstract_tasks(run_id: uuid.UUID, cutoff: datetime.datetime
 
     if batch:
         await _upsert_batch(batch, run_id)
-
-

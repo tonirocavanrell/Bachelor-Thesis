@@ -5,16 +5,17 @@ import datetime
 
 from app.utils.update_db import update_db
 
-log = logging.getLogger('uvicorn')
+log = logging.getLogger("uvicorn")
 
 scheduler = AsyncIOScheduler()
+
 
 async def generate_job():
     log.info("Cron job executed")
     await update_db()
-    
-    
-async def start_scheduler():    
+
+
+async def start_scheduler():
     now = datetime.datetime.now()
     first_run = now.replace(hour=4, minute=0, second=0, microsecond=0)
     if now >= first_run:
@@ -23,7 +24,7 @@ async def start_scheduler():
 
     trigger = IntervalTrigger(
         days=1,
-        start_date=first_run
+        start_date=first_run,
     )
 
     scheduler.add_job(
@@ -32,5 +33,5 @@ async def start_scheduler():
         id="update_db_every_day",
         replace_existing=True,
     )
-    
+
     scheduler.start()
