@@ -1,8 +1,8 @@
 import { Injectable }         from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable }         from 'rxjs';
-import { environment } from 'src/environment/environment.prod';
-import { SortField, SortOrder } from 'src/app/models/tags';
+import { environment } from 'environment/environment.prod';
+import { SortField, SortOrder } from 'app/models/tags';
 import { RawDatasetResponse } from './datasets.api';
 
 export interface DatasetFilters {

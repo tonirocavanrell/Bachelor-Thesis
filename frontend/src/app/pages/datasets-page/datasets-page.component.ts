@@ -8,7 +8,7 @@ import { DatasetCardComponent, DatasetSummary } from '../../components/dataset-c
 import { DatasetFilters, DatasetsApiService } from '../api/datasets-api.service';
 import { MatProgressBarModule }            from '@angular/material/progress-bar';
 import { RawDatasetResponse } from '../api/datasets.api';
-import { ResponsiveService } from 'src/app/services/responsive.service';
+import { ResponsiveService } from 'app/services/responsive.service';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';

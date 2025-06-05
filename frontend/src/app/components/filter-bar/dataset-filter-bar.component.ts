@@ -9,8 +9,8 @@ import { MatSelectModule }     from '@angular/material/select';
 import { MatIconModule }       from '@angular/material/icon';
 import { MatButtonModule }     from '@angular/material/button';
 import { MatDatepickerModule }  from '@angular/material/datepicker';
-import { SortField, SortOrder } from 'src/app/models/tags';
-import { sortFieldOptions } from 'src/app/models/selectOptionsDatasets';
+import { SortField, SortOrder } from 'app/models/tags';
+import { sortFieldOptions } from 'app/models/selectOptionsDatasets';
 import {
   datasetLanguageOptions,
   libraryOptions,
@@ -21,9 +21,9 @@ import {
   modalityOptions,
   formatOptions,
   taskIdsOptions
-} from 'src/app/models/selectOptionsDatasets';
+} from 'app/models/selectOptionsDatasets';
 
-import { DatasetFilters } from 'src/app/pages/api/datasets-api.service';
+import { DatasetFilters } from 'app/pages/api/datasets-api.service';
 
 interface SelectOption {
   value: string;

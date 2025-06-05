@@ -2,8 +2,8 @@ import { Injectable }         from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable }         from 'rxjs';
 import { RawModelsResponse }      from './models.api';
-import { environment } from 'src/environment/environment.prod';
-import { OtherTag, PipelineTag, SortField, SortOrder } from 'src/app/models/tags';
+import { environment } from 'environment/environment.prod';
+import { OtherTag, PipelineTag, SortField, SortOrder } from 'app/models/tags';
 
 export interface ModelFilters {
   tasks?:         string[];

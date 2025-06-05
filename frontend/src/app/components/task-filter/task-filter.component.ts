@@ -8,7 +8,7 @@ import { MatIconModule }      from '@angular/material/icon';
 import { MatInputModule }     from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatChipsModule }     from '@angular/material/chips';
-import { TasksApiService } from 'src/app/pages/api/tasks-api.service';
+import { TasksApiService } from 'app/pages/api/tasks-api.service';
 
 
 interface TaskGroup {

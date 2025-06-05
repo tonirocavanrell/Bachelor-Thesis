@@ -13,7 +13,7 @@ import { MatNativeDateModule }  from '@angular/material/core';
 import { MatIconModule }        from '@angular/material/icon';
 import { MatButtonModule }      from '@angular/material/button';
 
-import { SortField, SortOrder } from 'src/app/models/tags';
+import { SortField, SortOrder } from 'app/models/tags';
 import {
   sortFieldOptions,
   regionOptions,
@@ -22,9 +22,9 @@ import {
   libraryModelOptions,
   otherOptions,
   datasetOptions
-} from 'src/app/models/selectOptionsModels';
+} from 'app/models/selectOptionsModels';
 
-import { ModelFilters, ModelsApiService } from 'src/app/pages/api/models-api.service';
+import { ModelFilters, ModelsApiService } from 'app/pages/api/models-api.service';
 
 interface SelectOption { value: string; label: string; }
 

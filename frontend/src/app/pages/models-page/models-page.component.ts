@@ -6,11 +6,11 @@ import { MatButtonModule }  from '@angular/material/button';
 import { MatIconModule }    from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 
-import { TaskFilterComponent }             from 'src/app/components/task-filter/task-filter.component';
-import { ModelCardComponent, ModelSummary } from 'src/app/components/model-card/model-card.component';
+import { TaskFilterComponent }             from 'app/components/task-filter/task-filter.component';
+import { ModelCardComponent, ModelSummary } from 'app/components/model-card/model-card.component';
 import { ModelFilters, ModelsApiService }  from '../api/models-api.service';
-import { ResponsiveService } from 'src/app/services/responsive.service';
-import { ModelFilterBarComponent } from 'src/app/components/filter-bar/model-filter-bar.component';
+import { ResponsiveService } from 'app/services/responsive.service';
+import { ModelFilterBarComponent } from 'app/components/filter-bar/model-filter-bar.component';
 import { RawModelsResponse } from '../api/models.api';
 
 @Component({
