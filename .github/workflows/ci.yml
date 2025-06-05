@@ -54,5 +54,5 @@ jobs:
           # Lint Angular
           npm run lint
 
-          # Run Tests
-          npm test
+          # Run Tests in mode headless CI
+          npm test -- --watch=false --browsers=ChromeHeadlessCI
