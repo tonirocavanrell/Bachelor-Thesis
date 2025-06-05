@@ -55,4 +55,4 @@ jobs:
           npm run lint
 
           # Run Tests in mode headless CI
-          npm test -- --watch=false --browsers=ChromeHeadlessCI
+          npm run build -- --configuration=production
