@@ -19,7 +19,7 @@ jobs:
         service: [ backend, frontend ]
 
     steps:
-      # 1) Get code from repository
+      # 1) Get code from repository 
       - name: Repository checkout
         uses: actions/checkout@v3
 
