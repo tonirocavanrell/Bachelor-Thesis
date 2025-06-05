@@ -8,7 +8,7 @@
     "build": "ng build --configuration production",
     "watch": "ng build --watch --configuration development",
     "lint": "ng lint",
-    "test": "ng test",
+    "test": "ng test --watch=false --browsers=ChromeHeadlessCI",
     "serve:ssr:frontend": "node dist/frontend/server/server.mjs"
   },
   "private": true,
