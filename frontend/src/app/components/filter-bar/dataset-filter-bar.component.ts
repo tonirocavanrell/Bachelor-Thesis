@@ -1,14 +1,15 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges, OnChanges } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 
 // Angular Material modules
-import { MatFormFieldModule }  from '@angular/material/form-field';
-import { MatInputModule }      from '@angular/material/input';
-import { MatSelectModule }     from '@angular/material/select';
-import { MatIconModule }       from '@angular/material/icon';
-import { MatButtonModule }     from '@angular/material/button';
-import { MatDatepickerModule }  from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule }     from '@angular/material/input';
+import { MatSelectModule }    from '@angular/material/select';
+import { MatIconModule }      from '@angular/material/icon';
+import { MatButtonModule }    from '@angular/material/button';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+
 import { SortField, SortOrder } from 'app/models/tags';
 import { sortFieldOptions } from 'app/models/selectOptionsDatasets';
 import {
@@ -24,6 +25,8 @@ import {
 } from 'app/models/selectOptionsDatasets';
 
 import { DatasetFilters } from 'app/pages/api/datasets-api.service';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 interface SelectOption {
   value: string;
@@ -47,9 +50,14 @@ interface SelectOption {
   templateUrl: './dataset-filter-bar.component.html',
   styleUrls: ['./filter-bar.component.scss']
 })
-export class DatasetFilterBarComponent implements OnInit {
+export class DatasetFilterBarComponent implements OnInit, OnChanges {
+  @Input() initialFilters!: DatasetFilters;
+  @Input() tasks?: string[];
   @Output() filtersChange = new EventEmitter<DatasetFilters>();
-  sortFieldOptions = sortFieldOptions;
+
+  public searchText$ = new Subject<string>();
+
+  sortFieldOptions: SelectOption[] = sortFieldOptions;
   sortOrderOptions: SelectOption[] = [
     { value: SortOrder.Asc,  label: 'Ascending'  },
     { value: SortOrder.Desc, label: 'Descending' },
@@ -57,61 +65,103 @@ export class DatasetFilterBarComponent implements OnInit {
 
   form!: FormGroup;
 
-  // full lists
-  licenceOptions        = licenceOptions;
-  libraryOptions        = libraryOptions;
-  languageOptions       = datasetLanguageOptions;
-  disciplineOptions     = disciplineOptions;
-  taskCategoryOptions   = taskCategoryOptions;
-  sizeCategoryOptions   = sizeCategoryOptions;
-  modalityOptions       = modalityOptions;
-  formatOptions         = formatOptions;
-  taskIdsOptions        = taskIdsOptions;
+  // Full lists (from your selectOptionsDatasets)
+  licenceOptions      = licenceOptions;
+  libraryOptions      = libraryOptions;
+  languageOptions     = datasetLanguageOptions;
+  disciplineOptions   = disciplineOptions;
+  taskCategoryOptions = taskCategoryOptions;
+  sizeCategoryOptions = sizeCategoryOptions;
+  modalityOptions     = modalityOptions;
+  formatOptions       = formatOptions;
+  taskIdsOptions      = taskIdsOptions;
 
-  // filtered lists
+  // Filtered lists for searchable dropdowns
   filteredLicenceOptions    : SelectOption[] = [];
   filteredLibraryOptions    : SelectOption[] = [];
   filteredLanguageOptions   : SelectOption[] = [];
 
-  // filter-input models
-  licFilter = '';
-  libFilter = '';
+  // Models for inline‐search inputs
+  licFilter  = '';
+  libFilter  = '';
   langFilter = '';
 
-  // for sorting / paging if you wire them up later
   constructor(private fb: FormBuilder) {}
 
   ngOnInit() {
+    // Build the form matching DatasetFilters
     this.form = this.fb.group({
-      licences:        [[]],
-      libraries:       [[]],
-      languages:       [[]],
-      disciplines:     [[]],
-      task_categories: [[]],
-      size_categories: [[]],
-      modalities:      [[]],
-      formats:         [[]],
-      tasks_ids:       [[]],
-      tasks:           [[]],
-      date_min:     [],
-      date_max:     [],
-      downloads_min: [],
-      downloads_max: [],
-      likes_min:     [],
-      likes_max:     [],
-      sort_field:      [SortField.RepositoryId],
-      sort_order:      [SortOrder.Asc],
-      limit:           [10],
-      offset:          [0],
+      search_text:     [this.initialFilters?.search_text || ''],
+      licences:        [this.initialFilters?.licences    || []],
+      libraries:       [this.initialFilters?.libraries   || []],
+      languages:       [this.initialFilters?.languages   || []],
+      disciplines:     [this.initialFilters?.disciplines || []],
+      task_categories: [this.initialFilters?.task_categories || []],
+      size_categories: [this.initialFilters?.size_categories || []],
+      modalities:      [this.initialFilters?.modalities || []],
+      formats:         [this.initialFilters?.formats || []],
+      tasks_ids:       [this.initialFilters?.tasks_ids || []],
+      date_min:        [this.initialFilters?.date_min || null],
+      date_max:        [this.initialFilters?.date_max || null],
+      downloads_min:   [this.initialFilters?.downloads_min || null],
+      downloads_max:   [this.initialFilters?.downloads_max || null],
+      likes_min:       [this.initialFilters?.likes_min || null],
+      likes_max:       [this.initialFilters?.likes_max || null],
+      sort_field:      [this.initialFilters?.sort_field || SortField.RepositoryId],
+      sort_order:      [this.initialFilters?.sort_order || SortOrder.Asc],
+      limit:           [this.initialFilters?.limit || 10],
+      offset:          [this.initialFilters?.offset || 0],
     });
 
-    // seed the filtered-lists
+    // Seed the filtered‐lists so inline‐search works
     this.filteredLicenceOptions  = [...this.licenceOptions];
     this.filteredLibraryOptions  = [...this.libraryOptions];
     this.filteredLanguageOptions = [...this.languageOptions];
+
+    // Hook up search_text debounced emitter
+    this.searchText$
+      .pipe(
+        debounceTime(300),
+        distinctUntilChanged()
+      )
+      .subscribe((newValue) => {
+        // Update the FormControl without re‐triggering the subscription
+        this.form.get('search_text')!.setValue(newValue, { emitEvent: false });
+        // Then emit the new filters
+        this.emitFilters();
+      });
   }
 
-  // when each panel opens, clear its filter and reset full list
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['initialFilters'] && !changes['initialFilters'].firstChange) {
+      // Patch all controls when initialFilters changes from outside
+      this.form.patchValue({
+        search_text:     this.initialFilters.search_text || '',
+        licences:        this.initialFilters.licences    || [],
+        libraries:       this.initialFilters.libraries   || [],
+        languages:       this.initialFilters.languages   || [],
+        disciplines:     this.initialFilters.disciplines || [],
+        task_categories: this.initialFilters.task_categories || [],
+        size_categories: this.initialFilters.size_categories || [],
+        modalities:      this.initialFilters.modalities || [],
+        formats:         this.initialFilters.formats || [],
+        tasks_ids:       this.initialFilters.tasks_ids || [],
+        date_min:        this.initialFilters.date_min || null,
+        date_max:        this.initialFilters.date_max || null,
+        downloads_min:   this.initialFilters.downloads_min || null,
+        downloads_max:   this.initialFilters.downloads_max || null,
+        likes_min:       this.initialFilters.likes_min || null,
+        likes_max:       this.initialFilters.likes_max || null,
+        sort_field:      this.initialFilters.sort_field || SortField.RepositoryId,
+        sort_order:      this.initialFilters.sort_order || SortOrder.Asc,
+        limit:           this.initialFilters.limit || 10,
+        offset:          this.initialFilters.offset || 0,
+      });
+    }
+  }
+
+  // ───────────── Inline‐search for dropdowns ────────────────── //
+
   onLicSelectOpen(opened: boolean) {
     if (opened) {
       this.licFilter = '';
@@ -131,7 +181,6 @@ export class DatasetFilterBarComponent implements OnInit {
     }
   }
 
-  // filtering logic for each
   filterLicences() {
     const term = this.licFilter.trim().toLowerCase();
     this.filteredLicenceOptions = this.licenceOptions.filter(
@@ -151,76 +200,81 @@ export class DatasetFilterBarComponent implements OnInit {
     );
   }
 
-  // fire off the new filters when user clicks “Search”
-  search() {
+  // ───────────── Emit the filters payload ────────────────── //
+  private emitFilters() {
     if (this.form.invalid) {
       return;
     }
 
-    console.log('Form raw value:', this.form.value);
-
-    interface RawFormValue {
-      licences:        string[];
-      libraries:       string[];
-      languages:       string[];
-      disciplines:     string[];
+    // Extract raw form values
+    const raw = this.form.value as {
+      search_text: string;
+      licences: string[];
+      libraries: string[];
+      languages: string[];
+      disciplines: string[];
       task_categories: string[];
       size_categories: string[];
-      modalities:      string[];
-      formats:         string[];
-      tasks_ids:       string[];
-      tasks:           string[];
+      modalities: string[];
+      formats: string[];
+      tasks_ids: string[];
       date_min: any; // eslint-disable-line @typescript-eslint/no-explicit-any
       date_max: any; // eslint-disable-line @typescript-eslint/no-explicit-any
-      downloads_min:   number | null;
-      downloads_max:   number | null;
-      likes_min:       number | null;
-      likes_max:       number | null;
-      sort_field:      SortField;
-      sort_order:      SortOrder;
-      limit:           number;
-      offset:          number;
-    }
-
-    const rawForm = this.form.value as RawFormValue;
+      downloads_min: number | null;
+      downloads_max: number | null;
+      likes_min: number | null;
+      likes_max: number | null;
+      sort_field: SortField;
+      sort_order: SortOrder;
+      limit: number;
+      offset: number;
+    };
 
     const payload: DatasetFilters = {};
 
-    if (rawForm.licences.length)        payload.licences        = rawForm.licences;
-    if (rawForm.libraries.length)       payload.libraries       = rawForm.libraries;
-    if (rawForm.languages.length)       payload.languages       = rawForm.languages;
-    if (rawForm.disciplines.length)     payload.disciplines     = rawForm.disciplines;
-    if (rawForm.task_categories.length) payload.task_categories = rawForm.task_categories;
-    if (rawForm.size_categories.length) payload.size_categories = rawForm.size_categories;
-    if (rawForm.modalities.length)      payload.modalities      = rawForm.modalities;
-    if (rawForm.formats.length)         payload.formats         = rawForm.formats;
-    if (rawForm.tasks_ids.length)       payload.tasks_ids       = rawForm.tasks_ids;
-    if (rawForm.tasks.length)           payload.tasks           = rawForm.tasks;
+    if (raw.search_text?.trim()) payload.search_text = raw.search_text.trim();
+    if (raw.licences.length)     payload.licences       = raw.licences;
+    if (raw.libraries.length)    payload.libraries      = raw.libraries;
+    if (raw.languages.length)    payload.languages      = raw.languages;
+    if (raw.disciplines.length)  payload.disciplines    = raw.disciplines;
+    if (raw.task_categories.length) payload.task_categories = raw.task_categories;
+    if (raw.size_categories.length) payload.size_categories = raw.size_categories;
+    if (raw.modalities.length)   payload.modalities    = raw.modalities;
+    if (raw.formats.length)      payload.formats       = raw.formats;
+    if (raw.tasks_ids.length)    payload.tasks_ids     = raw.tasks_ids;
 
-    if (rawForm.downloads_min !== null) payload.downloads_min = rawForm.downloads_min;
-    if (rawForm.downloads_max !== null) payload.downloads_max = rawForm.downloads_max;
-    if (rawForm.likes_min !== null)     payload.likes_min     = rawForm.likes_min;
-    if (rawForm.likes_max !== null)     payload.likes_max     = rawForm.likes_max;
+    if (raw.downloads_min != null) payload.downloads_min = raw.downloads_min;
+    if (raw.downloads_max != null) payload.downloads_max = raw.downloads_max;
+    if (raw.likes_min != null)     payload.likes_min     = raw.likes_min;
+    if (raw.likes_max != null)     payload.likes_max     = raw.likes_max;
 
-    if (rawForm.date_min) {
-      const realDateMin: Date = rawForm.date_min._d;
-      payload.date_min = realDateMin.toISOString().slice(0, 19);
+    if (raw.date_min) {
+      // raw.date_min is a MatDatepicker date; convert to ISO string
+      const realStart: Date = raw.date_min._d ?? raw.date_min;
+      payload.date_min = realStart.toISOString().slice(0, 19);
     }
-    if (rawForm.date_max) {
-      const realDateMax: Date = rawForm.date_max._d;
-      payload.date_max = realDateMax.toISOString().slice(0, 19);
+    if (raw.date_max) {
+      const realEnd: Date = raw.date_max._d ?? raw.date_max;
+      payload.date_max = realEnd.toISOString().slice(0, 19);
     }
 
-    payload.sort_field = rawForm.sort_field;
-    payload.sort_order = rawForm.sort_order;
-    payload.limit     = rawForm.limit;
-    payload.offset    = rawForm.offset;
+    payload.sort_field = raw.sort_field;
+    payload.sort_order = raw.sort_order;
+    payload.limit      = raw.limit;
+    payload.offset     = raw.offset;
 
     this.filtersChange.emit(payload);
   }
 
+  // Called when the user clicks “Search” (or presses Enter)
+  search() {
+    this.emitFilters();
+  }
+
+  // ───────────── Reset all filters ────────────────── //
   resetFilters() {
     this.form.reset({
+      search_text:     '',
       licences:        [],
       libraries:       [],
       languages:       [],
@@ -230,7 +284,6 @@ export class DatasetFilterBarComponent implements OnInit {
       modalities:      [],
       formats:         [],
       tasks_ids:       [],
-      tasks:           [],
       date_min:        null,
       date_max:        null,
       downloads_min:   null,
@@ -243,15 +296,15 @@ export class DatasetFilterBarComponent implements OnInit {
       offset:          0,
     });
 
-    this.licFilter = '';
-    this.libFilter = '';
+    this.licFilter  = '';
+    this.libFilter  = '';
     this.langFilter = '';
 
     this.filteredLicenceOptions  = [...this.licenceOptions];
     this.filteredLibraryOptions  = [...this.libraryOptions];
     this.filteredLanguageOptions = [...this.languageOptions];
 
+    // Emit an (empty) filters object:
     this.filtersChange.emit(this.form.value as DatasetFilters);
   }
-
 }

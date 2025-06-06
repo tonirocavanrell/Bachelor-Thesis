@@ -2,7 +2,7 @@ from datetime import datetime
 import logging
 from typing import List, Optional
 from sqlalchemy import exists
-from sqlmodel import asc, desc, func, select
+from sqlmodel import SQLModel, asc, desc, func, select
 from sqlalchemy.orm import aliased
 
 from app.config import Settings, get_settings
@@ -145,3 +145,18 @@ async def get_task_filters() -> List[tuple[str, str]]:
     query = select(Task.activity, Task.name).distinct()
     result = await db.session.execute(query)
     return result.all()
+
+
+def get_search_query(
+    search_term: str,
+    table: SQLModel,
+    query: select
+):
+    if hasattr(table, 'model_id'):
+        column = getattr(table, 'model_id')
+    elif hasattr(table, 'dataset_id'):
+        column = getattr(table, 'dataset_id')
+    
+    pattern = f"%{search_term}%"
+    query = query.where(column.ilike(pattern))
+    return query

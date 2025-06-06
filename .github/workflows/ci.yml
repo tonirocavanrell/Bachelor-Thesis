@@ -31,17 +31,17 @@ jobs:
           python -m venv .venv
           source .venv/bin/activate
 
-          # Install dependencies
-          # python -m pip install --upgrade pip
-          # pip install -r backend/requirements.txt
-
-          # Lint with flake8
+          # Install everything in requirements.txt
           python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+          # Now install lint/test tools
           pip install flake8 pytest pytest-asyncio
+
+          # Lint
           flake8 backend/
 
-          # Tests with pytest
-          pip install pytest pytest-asyncio
+          # Run tests
           pytest backend/tests/ --maxfail=1 --disable-warnings -q
 
       # 3) If frontend: npm install + lint + tests

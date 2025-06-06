@@ -6,6 +6,7 @@ import { environment } from 'environment/environment.prod';
 import { OtherTag, PipelineTag, SortField, SortOrder } from 'app/models/tags';
 
 export interface ModelFilters {
+  search_text?:   string[];
   tasks?:         string[];
   regions?:       string[];
   licences?:      string[];

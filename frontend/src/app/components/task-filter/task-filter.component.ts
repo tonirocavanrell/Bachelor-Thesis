@@ -9,7 +9,16 @@ import { MatInputModule }     from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatChipsModule }     from '@angular/material/chips';
 import { TasksApiService } from 'app/pages/api/tasks-api.service';
+import { MatButtonModule } from '@angular/material/button';
 
+import {
+  trigger,
+  state,
+  style,
+  transition,
+  animate,
+  AnimationTriggerMetadata
+} from '@angular/animations';
 
 interface TaskGroup {
   name: string;
@@ -20,13 +29,45 @@ interface TaskGroup {
   selector: 'app-task-filter',
   standalone: true,
   imports: [
-    CommonModule,       // for *ngFor
-    NgFor,              // also for *ngFor (explicit)
-    FormsModule,        // for [(ngModel)]
-    MatIconModule,      // for <mat-icon>
-    MatInputModule,     // for <input matInput>
-    MatFormFieldModule, // for <mat-form-field>
-    MatChipsModule      // <<< without this, <mat-chip-list> and <mat-chip> are unknown
+    CommonModule,
+    NgFor,
+    FormsModule,
+    MatIconModule,
+    MatInputModule,
+    MatFormFieldModule,
+    MatChipsModule,
+    MatButtonModule,
+  ],
+  animations: [
+    // This trigger will animate any element that uses [@expandCollapse]
+    trigger('expandCollapse', [
+      // State “open” is fully visible (height: auto).
+      state(
+        'open',
+        style({
+          height: '*',
+          opacity: 1,
+          transform: 'scaleY(1)'
+        })
+      ),
+      // State “closed” is hidden (height: 0)
+      state(
+        'closed',
+        style({
+          height: '0px',
+          opacity: 0,
+          transform: 'scaleY(0)'
+        })
+      ),
+      // Transition: open → closed
+      transition('open => closed', [
+        animate('200ms ease-in')
+      ]),
+      // Transition: closed → open
+      transition('closed => open', [
+        animate('200ms ease-out')
+      ]),
+    ]) as AnimationTriggerMetadata
   ],
   templateUrl: './task-filter.component.html',
   styleUrls: ['./task-filter.component.scss']
@@ -39,13 +80,14 @@ export class TaskFilterComponent {
   allTasks: TaskGroup[] = [];
   filteredTaskGroups: TaskGroup[] = [];
 
+  collapsedGroups = new Set<string>();
+
   constructor(private tasksApi: TasksApiService) {}
 
   ngOnInit() {
     this.tasksApi.getTaskFilters().subscribe({
       next: (groups: TaskGroup[]) => {
         this.allTasks = groups;
-        // En un principio mostramos todos
         this.filteredTaskGroups = [...this.allTasks];
       },
       error: (err) => {
@@ -54,6 +96,7 @@ export class TaskFilterComponent {
     });
   }
 
+  /** When a chip is selected/deselected, emit the new active‐list. */
   toggle(chip: string) {
     if (this.active.has(chip)) {
       this.active.delete(chip);
@@ -61,5 +104,19 @@ export class TaskFilterComponent {
       this.active.add(chip);
     }
     this.tasksChange.emit(Array.from(this.active));
+  }
+
+  /** Toggle collapsed/open state for a given group name. */
+  toggleGroup(groupName: string) {
+    if (this.collapsedGroups.has(groupName)) {
+      this.collapsedGroups.delete(groupName);
+    } else {
+      this.collapsedGroups.add(groupName);
+    }
+  }
+
+  /** Helper for the template: is this group currently collapsed? */
+  isCollapsed(groupName: string): boolean {
+    return this.collapsedGroups.has(groupName);
   }
 }

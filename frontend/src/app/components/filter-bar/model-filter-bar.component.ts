@@ -1,5 +1,3 @@
-// src/app/components/model-filter-bar/model-filter-bar.component.ts
-
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -25,6 +23,8 @@ import {
 } from 'app/models/selectOptionsModels';
 
 import { ModelFilters, ModelsApiService } from 'app/pages/api/models-api.service';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { Subject } from 'rxjs';
 
 interface SelectOption { value: string; label: string; }
 
@@ -50,6 +50,8 @@ export class ModelFilterBarComponent implements OnInit, OnChanges {
   @Input() initialFilters!: ModelFilters;
   @Input() tasks?: string[];                     // Nuevo Input para recibir tareas
   @Output() filtersChange = new EventEmitter<ModelFilters>();
+
+  public  searchText$ = new Subject<string>();
 
   form!: FormGroup;
 
@@ -91,6 +93,7 @@ export class ModelFilterBarComponent implements OnInit, OnChanges {
   ngOnInit() {
     // Build the form, matching the ModelFilters interface (menos “tasks”)
     this.form = this.fb.group({
+      search_text:   [this.initialFilters?.search_text || ''],
       regions:       [this.initialFilters?.regions     || []],
       licences:      [this.initialFilters?.licences    || []],
       libraries:     [this.initialFilters?.libraries   || []],
@@ -116,12 +119,25 @@ export class ModelFilterBarComponent implements OnInit, OnChanges {
     this.filteredSpokenLangOptions   = [...this.spokenLanguageOptions];
     this.filteredOtherOptions        = [...this.otherOptions];
     this.filteredDatasetOptions      = [...this.datasetOptions];
+
+    this.searchText$
+    .pipe(
+      debounceTime(300),
+      distinctUntilChanged()
+    )
+    .subscribe((newValue) => {
+      // Update the FormControl in case we need it elsewhere
+      this.form.get('search_text')!.setValue(newValue, { emitEvent: false });
+      // Now call submitFilters() exactly once per distinct change
+      this.submitFilters();
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
     // Cuando cambian los initialFilters, parcheamos el form
     if (changes['initialFilters'] && !changes['initialFilters'].firstChange) {
       this.form.patchValue({
+        search_text:   this.initialFilters.search_text || '',
         regions:       this.initialFilters.regions    || [],
         licences:      this.initialFilters.licences   || [],
         libraries:     this.initialFilters.libraries  || [],
@@ -293,6 +309,7 @@ export class ModelFilterBarComponent implements OnInit, OnChanges {
 
   resetFilters() {
     this.form.reset({
+      search_text:   '',
       regions:       [],
       licences:      [],
       libraries:     [],

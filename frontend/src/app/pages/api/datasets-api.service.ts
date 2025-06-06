@@ -6,6 +6,7 @@ import { SortField, SortOrder } from 'app/models/tags';
 import { RawDatasetResponse } from './datasets.api';
 
 export interface DatasetFilters {
+  search_text?: string;
   licences?:      string[];
   languages?:     string[];
   libraries?:     string[];
@@ -15,7 +16,6 @@ export interface DatasetFilters {
   formats?: string[];
   task_categories?: string[];
   disciplines?: string[];
-  tasks?:         string[];
   date_min?:        string | null;
   date_max?:        string | null;
   downloads_min?: number,

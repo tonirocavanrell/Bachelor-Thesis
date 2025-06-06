@@ -1,12 +1,33 @@
-<div *ngFor="let group of allTasks" class="group">
-  <h3>{{ group.name }}</h3>
+<div *ngFor="let group of filteredTaskGroups" class="group">
+  <h3 class="group-header">
+    <!-- Toggle button: chevron_right if collapsed, expand_more if expanded -->
+    <button
+      mat-icon-button
+      class="toggle-button"
+      (click)="toggleGroup(group.name)"
+      [attr.aria-label]="'Toggle ' + group.name"
+    >
+      <mat-icon>
+        {{ isCollapsed(group.name) ? 'chevron_right' : 'expand_more' }}
+      </mat-icon>
+    </button>
 
-  <mat-chip-listbox multiple>
+    {{ group.name }}
+  </h3>
+
+  <!-- Only show the chips if the group is NOT collapsed -->
+  <mat-chip-listbox
+    multiple
+    class="chips-container"
+    [@expandCollapse]="isCollapsed(group.name) ? 'closed' : 'open'"
+    [style.overflow]="'hidden'"
+  >
     <mat-chip-option
-          *ngFor="let chip of group.chips"
-          (selectionChange)="toggle(chip)">
+      *ngFor="let chip of group.chips"
+      (selectionChange)="toggle(chip)"
+      [selected]="active.has(chip)"
+    >
       {{ chip }}
     </mat-chip-option>
   </mat-chip-listbox>
 </div>
-  
