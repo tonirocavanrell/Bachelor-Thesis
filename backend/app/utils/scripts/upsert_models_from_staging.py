@@ -1,7 +1,6 @@
-from ast import Tuple
 import datetime
 import logging
-from typing import List, Optional
+from typing import List, Optional, Tuple
 import uuid
 from sqlmodel import select
 from sqlalchemy.exc import SQLAlchemyError
