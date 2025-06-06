@@ -1,4 +1,4 @@
-name: Deploy vía SSH a Docker Compose (sin Docker Hub)
+name: Deploy via SSH a Docker Compose
 
 # 1) Triggered when a push to deploy branch occurs
 on:
@@ -7,7 +7,7 @@ on:
       - main
 
 jobs:
-  main:
+  deploy:
     name: 🚀 Deploy to server
     runs-on: ubuntu-latest
 
@@ -19,6 +19,40 @@ jobs:
       #       pero se suele incluir por convención)
       - name: Checkout del repositorio
         uses: actions/checkout@v3
+
+      # Install OpenVPN + oathtool
+      - name: Install OpenVPN + oathtool
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y openvpn oathtool
+
+      # Start VPN with TOTP secret
+      - name: Start OpenVPN with TOTP
+        env:
+          VPN_CONFIG: ${{ secrets.VPN_CONFIG }}
+          VPN_USER: ${{ secrets.VPN_USER }}
+          VPN_PASS: ${{ secrets.VPN_PASS }}
+          VPN_TOTP_SECRET: ${{ secrets.VPN_TOTP_SECRET }}
+        run: |
+          echo "$VPN_CONFIG" > myvpn.ovpn
+          chmod 600 myvpn.ovpn
+
+          # Generate TOTP token
+          TOTP_TOKEN=$(oathtool --totp -b "$VPN_TOTP_SECRET")
+          echo "TOTP token: $TOTP_TOKEN"
+
+          # Prepare file auth.txt (30s)
+          printf "%s\n%s\n%s\n" "$VPN_USER" "$VPN_PASS" "$TOTP_TOKEN" > auth.txt
+          chmod 600 auth.txt
+
+          # Execute OpenVPN with the configuration file and auth.txt
+          sudo openvpn --config myvpn.ovpn --auth-user-pass auth.txt --daemon
+
+          # Wait for VPN to establish
+          sleep 10
+
+          # Verificate interface is up
+          ip addr show tun0 || (echo "VPN connection failed" && exit 1)
 
       # 2.2) Configure key SSH para conectar al serto connect to server
       - name: Configure key SSH
