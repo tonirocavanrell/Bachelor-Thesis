@@ -23,3 +23,25 @@
 }
 
 .search-field { width: 100%; }
+
+.group {
+  margin-bottom: 1rem;
+
+  .group-header {
+    display: flex;
+    align-items: center;
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin: 0.5rem 0;
+    color: #fff
+  }
+
+  .toggle-button {
+    /* Make the icon white */
+    color: #fff;
+    /* Optional: give the button a slightly darker background on hover */
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+  }
+}

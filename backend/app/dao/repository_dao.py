@@ -146,17 +146,17 @@ async def get_task_filters() -> List[tuple[str, str]]:
     result = await db.session.execute(query)
     return result.all()
 
-# This function searches for either model or dataset by name. A parameter has to be the Model or Dataset table.
-# How do I specify the the table.parameter?
+
 def get_search_query(
     search_term: str,
     table: SQLModel, # Either Model or Dataset
     query: select
 ):
     if hasattr(table, 'model_id'):
-        attr = 'model_id'
+        column = getattr(table, 'model_id')
     elif hasattr(table, 'dataset_id'):
-        attr = 'dataset_id'
-        
-    query = query.where(getattr(table, attr).contains(search_term))
+        column = getattr(table, 'dataset_id')
+    
+    pattern = f"%{search_term}%"
+    query = query.where(column.ilike(pattern))
     return query

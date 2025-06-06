@@ -64,55 +64,13 @@ async def filter_models(
     tag_alias_7 = aliased(Tag)
 
     # Base query for models
-    query = repository_dao.get_models_query_base()
-
-    # Filter by date range
-    query = repository_dao.filter_by_date(query, date_min, date_max)
-
-    # Filter by download range
-    query = repository_dao.filter_range(query, "downloads", downloads_min, downloads_max)
-
-    # Filter by likes range
-    query = repository_dao.filter_range(query, "likes", likes_min, likes_max)
-
-    # Filter by regions
-    if regions:
-        query = repository_dao.add_filter(repo_tag_link_alias_1, tag_alias_1, 'model', 'region', regions, query)
-
-    # Filter by license
-    if licences:
-        query = repository_dao.add_filter(repo_tag_link_alias_2, tag_alias_2, 'model', 'license', licences, query)
-
-    # Filter by language
-    if languages:
-        query = repository_dao.add_filter(repo_tag_link_alias_3, tag_alias_3, 'model', 'language', languages, query)
-
-    # Filter by libraries
-    if libraries:
-        query = repository_dao.add_filter(repo_tag_link_alias_4, tag_alias_4, 'model', 'library', libraries, query)
-
-    # Filter by pipeline tags
-    if pipeline_tags:
-        query = repository_dao.add_filter(repo_tag_link_alias_5, tag_alias_5, 'model', 'pipeline_tag', pipeline_tags, query)
-
-    # Filter by other tags
-    if other_tags:
-        query = repository_dao.add_filter(repo_tag_link_alias_6, tag_alias_6, 'model', 'other', other_tags, query)
-
-    # Filter by datasets
-    if datasets:
-        query = repository_dao.add_filter(repo_tag_link_alias_7, tag_alias_7, 'model', 'dataset', datasets, query)
-
-    # Filter by tasks
-    if tasks:
-        query = repository_dao.filter_by_tasks(tasks, query)
-    
-    if search_text and search_text != '':
-        query = repository_dao.get_search_query(search_text, Model, query)
+    query = repository_service.build_model_query(search_text, regions, licences, languages, libraries,
+                            tasks, pipeline_tags, other_tags, datasets,
+                            date_min, date_max, downloads_min, downloads_max,
+                            likes_min, likes_max, sort_field, sort_order)
 
     total_count = await repository_dao.get_total_count(query)
 
-    query = repository_dao.add_sorting(query, sort_field, sort_order)
     query = repository_dao.add_limit(query, offset=offset, limit=limit)
 
     rows = await repository_dao.get_rows_from_query(query)
@@ -248,6 +206,7 @@ async def filter_datasets(
 
 @router.get("/models/export_csv", status_code=status.HTTP_200_OK)
 async def export_csv_models(
+    search_text: Optional[str] = Query(None, description="Search text to filter models by name"),
     regions: Optional[List[str]] = Query(None),
     licences: Optional[List[str]] = Query(None),
     languages: Optional[List[str]] = Query(None),
@@ -276,7 +235,7 @@ async def export_csv_models(
     and `all_tags` is a semicolon-separated list of every tag for that model.
     """
     # 1) Get base query
-    base_query = repository_service.build_model_query(regions, licences, languages, libraries,
+    base_query = repository_service.build_model_query(search_text, regions, licences, languages, libraries,
                             tasks, pipeline_tags, other_tags, datasets,
                             date_min, date_max, downloads_min, downloads_max,
                             likes_min, likes_max, sort_field, sort_order)

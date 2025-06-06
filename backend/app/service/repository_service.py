@@ -6,11 +6,12 @@ from typing import List, Optional
 from fastapi import Query
 from sqlalchemy.orm import aliased
 
-from app.models.sql_models import OtherTag, PipelineTag, RepositoryTagLink, SortField, SortOrder, Tag
+from app.models.sql_models import Model, OtherTag, PipelineTag, RepositoryTagLink, SortField, SortOrder, Tag
 from app.dao import repository_dao
 
 
 def build_model_query(
+    search_text: Optional[str] = Query(None),
     regions: Optional[List[str]] = Query(None),
     licences: Optional[List[str]] = Query(None),
     languages: Optional[List[str]] = Query(None),
@@ -95,6 +96,9 @@ def build_model_query(
     # Filter by tasks
     if tasks:
         query = repository_dao.filter_by_tasks(tasks, query)
+
+    if search_text and search_text != '':
+        query = repository_dao.get_search_query(search_text, Model, query)
         
     query = repository_dao.add_sorting(query=query, sort_field=sort_field, sort_order=sort_order)
     
