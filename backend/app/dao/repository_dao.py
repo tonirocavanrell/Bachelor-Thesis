@@ -149,7 +149,7 @@ async def get_task_filters() -> List[tuple[str, str]]:
 
 def get_search_query(
     search_term: str,
-    table: SQLModel, # Either Model or Dataset
+    table: SQLModel,
     query: select
 ):
     if hasattr(table, 'model_id'):

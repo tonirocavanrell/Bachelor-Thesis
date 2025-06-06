@@ -45,23 +45,6 @@ async def filter_models(
     limit: int = Query(10, ge=1),  # default to 10 results
     offset: int = Query(0, ge=0),  # default to no offset
 ) -> FilterModelResponse:
-    # ALIAS REPOTAGLINK
-    repo_tag_link_alias_1 = aliased(RepositoryTagLink)
-    repo_tag_link_alias_2 = aliased(RepositoryTagLink)
-    repo_tag_link_alias_3 = aliased(RepositoryTagLink)
-    repo_tag_link_alias_4 = aliased(RepositoryTagLink)
-    repo_tag_link_alias_5 = aliased(RepositoryTagLink)
-    repo_tag_link_alias_6 = aliased(RepositoryTagLink)
-    repo_tag_link_alias_7 = aliased(RepositoryTagLink)
-
-    # ALIAS TAG
-    tag_alias_1 = aliased(Tag)
-    tag_alias_2 = aliased(Tag)
-    tag_alias_3 = aliased(Tag)
-    tag_alias_4 = aliased(Tag)
-    tag_alias_5 = aliased(Tag)
-    tag_alias_6 = aliased(Tag)
-    tag_alias_7 = aliased(Tag)
 
     # Base query for models
     query = repository_service.build_model_query(search_text, regions, licences, languages, libraries,
