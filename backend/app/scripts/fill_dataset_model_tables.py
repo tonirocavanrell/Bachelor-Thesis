@@ -68,12 +68,12 @@ async def process_dataset_models(csv_file_path: str, type: str):
 
 
 def main():
-    csv_path_dataset = "/app/csv-files/ds_with_tasks_preprocessed_mapped_HF_merged_LLM.csv"
-    csv_path_model = "/app/csv-files/mdls_with_tasks_preprocessed_mapped_HF_merged_LLM.csv"
+    csv_path_dataset = "C:/1. Universitat/TFG/CSVs_files/ds_with_tasks_preprocessed_mapped_HF_merged_LLM.csv"
+    # csv_path_model = "/app/csv-files/mdls_with_tasks_preprocessed_mapped_HF_merged_LLM.csv"
     db.init()
     asyncio.run(process_dataset_models(csv_path_dataset, "dataset"))
-    db.init()
-    asyncio.run(process_dataset_models(csv_path_model, "model"))
+    # db.init()
+    # asyncio.run(process_dataset_models(csv_path_model, "model"))
 
 
 if __name__ == "__main__":

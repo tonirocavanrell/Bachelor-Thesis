@@ -1,16 +1,27 @@
 <div class="wrapper">
   <div class="body">
-    <button
-      type="button"
-      class="dataset-btn"
-      (click)="openOnHuggingFace()"
-    >
-      <h3 class="dataset-title">{{ dataset.datasetId }}</h3>
-    </button>
+    <div class="dataset-title-container">
+      <!-- AUTHOR segment -->
+      <button
+        type="button"
+        class="dataset-author-btn"
+        (click)="openAuthorPage()"
+      >
+        {{ dataset.author }}
+      </button>
+      <span class="slash"><h3>/</h3></span>
+      <!-- REPO segment -->
+      <button
+        type="button"
+        class="dataset-repo-btn"
+        (click)="openOnHuggingFace()"
+      >
+        {{ repoName }}
+      </button>
+    </div>
     <p class="meta">
-      <strong>{{ dataset.author }}</strong>
       <ng-container *ngIf="dataset.createdAt as dt">
-        • Created at: {{ dt | date:'short' }}
+        Created: {{ dt | date:'short' }}
       </ng-container>
       • <mat-icon inline>download</mat-icon> {{ dataset.downloads | number }}
       • <mat-icon inline>favorite</mat-icon> {{ dataset.likes | number }}

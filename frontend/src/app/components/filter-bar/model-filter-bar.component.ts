@@ -1,15 +1,30 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnInit,
+  OnChanges,
+  SimpleChanges
+} from '@angular/core';
+import {
+  FormBuilder,
+  FormGroup,
+  Validators,
+  AbstractControl,
+  ValidationErrors
+} from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 // Angular Material modules
-import { MatFormFieldModule }   from '@angular/material/form-field';
-import { MatInputModule }       from '@angular/material/input';
-import { MatSelectModule }      from '@angular/material/select';
-import { MatDatepickerModule }  from '@angular/material/datepicker';
-import { MatNativeDateModule }  from '@angular/material/core';
-import { MatIconModule }        from '@angular/material/icon';
-import { MatButtonModule }      from '@angular/material/button';
+import { MatFormFieldModule }    from '@angular/material/form-field';
+import { MatInputModule }        from '@angular/material/input';
+import { MatSelectModule }       from '@angular/material/select';
+import { MatDatepickerModule }   from '@angular/material/datepicker';
+import { MatNativeDateModule }   from '@angular/material/core';
+import { MatIconModule }         from '@angular/material/icon';
+import { MatButtonModule }       from '@angular/material/button';
 
 import { SortField, SortOrder } from 'app/models/tags';
 import {
@@ -41,17 +56,18 @@ interface SelectOption { value: string; label: string; }
     MatIconModule,
     MatButtonModule,
     MatDatepickerModule,
-    MatNativeDateModule,
+    MatNativeDateModule
   ],
   templateUrl: './model-filter-bar.component.html',
   styleUrls: ['./filter-bar.component.scss']
 })
 export class ModelFilterBarComponent implements OnInit, OnChanges {
   @Input() initialFilters!: ModelFilters;
-  @Input() tasks?: string[];                     // Nuevo Input para recibir tareas
+  @Input() tasks?: string[];
   @Output() filtersChange = new EventEmitter<ModelFilters>();
 
-  public  searchText$ = new Subject<string>();
+  public searchText$ = new Subject<string>();
+  public today: Date = new Date();
 
   form!: FormGroup;
 
@@ -69,7 +85,7 @@ export class ModelFilterBarComponent implements OnInit, OnChanges {
   otherOptions          = otherOptions;
   datasetOptions        = datasetOptions;
 
-  // For searchable dropdowns (if you want an inline filter)
+  // For searchable dropdowns
   filteredRegionOptions       : SelectOption[] = [];
   filteredLicenceOptions      : SelectOption[] = [];
   filteredLibraryOptions      : SelectOption[] = [];
@@ -77,7 +93,7 @@ export class ModelFilterBarComponent implements OnInit, OnChanges {
   filteredOtherOptions        : SelectOption[] = [];
   filteredDatasetOptions      : SelectOption[] = [];
 
-  // Models for inline‐search inputs
+  // Inline‐search inputs
   regionFilter     = '';
   licFilter        = '';
   libFilter        = '';
@@ -91,7 +107,7 @@ export class ModelFilterBarComponent implements OnInit, OnChanges {
   ) {}
 
   ngOnInit() {
-    // Build the form, matching the ModelFilters interface (menos “tasks”)
+    // Build the form, matching ModelFilters
     this.form = this.fb.group({
       search_text:   [this.initialFilters?.search_text || ''],
       regions:       [this.initialFilters?.regions     || []],
@@ -101,18 +117,33 @@ export class ModelFilterBarComponent implements OnInit, OnChanges {
       other_tags:    [this.initialFilters?.other_tags  || []],
       datasets:      [this.initialFilters?.datasets    || []],
       date_min:      [this.initialFilters?.date_min    || null],
-      date_max:      [this.initialFilters?.date_max    || null],
-      downloads_min: [this.initialFilters?.downloads_min || null],
-      downloads_max: [this.initialFilters?.downloads_max || null],
-      likes_min:     [this.initialFilters?.likes_min   || null],
-      likes_max:     [this.initialFilters?.likes_max   || null],
-      sort_field:     [this.initialFilters?.sort_field   || SortField.RepositoryId],
-      sort_order:     [this.initialFilters?.sort_order   || SortOrder.Asc],
-      limit:         [this.initialFilters?.limit       || 10],
-      offset:        [this.initialFilters?.offset      || 0],
+      date_max:      [
+        this.initialFilters?.date_max || null,
+        [this.maxTodayValidator.bind(this)]
+      ],
+      downloads_min: [
+        this.initialFilters?.downloads_min || null,
+        [Validators.min(0)]
+      ],
+      downloads_max: [
+        this.initialFilters?.downloads_max || null,
+        [Validators.min(0)]
+      ],
+      likes_min: [
+        this.initialFilters?.likes_min || null,
+        [Validators.min(0)]
+      ],
+      likes_max: [
+        this.initialFilters?.likes_max || null,
+        [Validators.min(0)]
+      ],
+      sort_field:  [this.initialFilters?.sort_field   || SortField.RepositoryId],
+      sort_order:  [this.initialFilters?.sort_order   || SortOrder.Asc],
+      limit:       [this.initialFilters?.limit       || 10],
+      offset:      [this.initialFilters?.offset      || 0],
     });
 
-    // Seed the “filtered” arrays so inline‐search works
+    // Seed “filtered” arrays so inline‐search works
     this.filteredRegionOptions       = [...this.regionOptions];
     this.filteredLicenceOptions      = [...this.licenceOptions];
     this.filteredLibraryOptions      = [...this.libraryOptions];
@@ -121,20 +152,17 @@ export class ModelFilterBarComponent implements OnInit, OnChanges {
     this.filteredDatasetOptions      = [...this.datasetOptions];
 
     this.searchText$
-    .pipe(
-      debounceTime(300),
-      distinctUntilChanged()
-    )
-    .subscribe((newValue) => {
-      // Update the FormControl in case we need it elsewhere
-      this.form.get('search_text')!.setValue(newValue, { emitEvent: false });
-      // Now call submitFilters() exactly once per distinct change
-      this.submitFilters();
-    });
+      .pipe(
+        debounceTime(300),
+        distinctUntilChanged()
+      )
+      .subscribe((newValue) => {
+        this.form.get('search_text')!.setValue(newValue, { emitEvent: false });
+        this.submitFilters();
+      });
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    // Cuando cambian los initialFilters, parcheamos el form
     if (changes['initialFilters'] && !changes['initialFilters'].firstChange) {
       this.form.patchValue({
         search_text:   this.initialFilters.search_text || '',
@@ -150,16 +178,59 @@ export class ModelFilterBarComponent implements OnInit, OnChanges {
         downloads_max: this.initialFilters.downloads_max || null,
         likes_min:     this.initialFilters.likes_min  || null,
         likes_max:     this.initialFilters.likes_max  || null,
-        sort_field:     this.initialFilters.sort_field  || SortField.RepositoryId,
-        sort_order:     this.initialFilters.sort_order  || SortOrder.Asc,
+        sort_field:    this.initialFilters.sort_field  || SortField.RepositoryId,
+        sort_order:    this.initialFilters.sort_order  || SortOrder.Asc,
         limit:         this.initialFilters.limit      || 10,
         offset:        this.initialFilters.offset     || 0,
       });
     }
   }
 
-  // ───────────── Inline‐search para dropdowns ────────────────── //
+  // Custom validator for date_max: must be ≤ today
+  // Prevent user from selecting a future date in date_max
+  maxTodayValidator(control: AbstractControl): ValidationErrors | null {
+    const picked: Date = control.value;
+    if (!picked) return null;
+    const selected = new Date(
+      picked.getFullYear(),
+      picked.getMonth(),
+      picked.getDate()
+    );
+    const todayOnly = new Date(
+      this.today.getFullYear(),
+      this.today.getMonth(),
+      this.today.getDate()
+    );
+    return selected > todayOnly
+      ? { maxToday: { actual: picked, allowed: todayOnly } }
+      : null;
+  }
 
+  // Prevent typing “-” in a number field
+  preventMinus(event: KeyboardEvent) {
+    if (event.key === '-') {
+      event.preventDefault();
+    }
+  }
+
+  // Prevent anything but digits, backspace, arrow keys, etc.
+  preventNonDigits(event: KeyboardEvent) {
+    const allowedKeys = [
+      'Backspace',
+      'Tab',
+      'ArrowLeft',
+      'ArrowRight',
+      'Delete',
+    ];
+    if (allowedKeys.includes(event.key)) {
+      return;
+    }
+    if (!/^\d$/.test(event.key)) {
+      event.preventDefault();
+    }
+  }
+
+  // Inline‐search handlers
   onRegionOpen(opened: boolean) {
     if (opened) {
       this.regionFilter = '';
@@ -234,7 +305,6 @@ export class ModelFilterBarComponent implements OnInit, OnChanges {
     );
   }
 
-
   submitFilters() {
     if (this.form.invalid) return;
     const raw = { ...this.form.value } as any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -253,26 +323,20 @@ export class ModelFilterBarComponent implements OnInit, OnChanges {
     this.filtersChange.emit(raw);
   }
 
-  // ───────────── Export CSV ────────────────── //
-
   exportCsv() {
     if (this.form.invalid) return;
     const raw = { ...this.form.value } as any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-    // Normalize date_min
     if (raw.date_min) {
-      // If it’s not already a Date, try building a Date
       let maybeDate = raw.date_min;
       if (!(maybeDate instanceof Date)) {
         maybeDate = new Date(maybeDate);
       }
-      // Now that maybeDate is a Date, format to ISO (no timezone) or slice if needed
       raw.date_min = maybeDate.toISOString().slice(0, 19);
     } else {
       delete raw.date_min;
     }
 
-    // Normalize date_max
     if (raw.date_max) {
       let maybeDate = raw.date_max;
       if (!(maybeDate instanceof Date)) {
@@ -283,7 +347,6 @@ export class ModelFilterBarComponent implements OnInit, OnChanges {
       delete raw.date_max;
     }
 
-    // If tasks were passed in from @Input()
     if (this.tasks && this.tasks.length > 0) {
       raw.tasks = [...this.tasks];
     }
@@ -305,8 +368,6 @@ export class ModelFilterBarComponent implements OnInit, OnChanges {
     });
   }
 
-  // ───────────── Resetear todos los “otros” filtros ────────────────── //
-
   resetFilters() {
     this.form.reset({
       search_text:   '',
@@ -322,13 +383,12 @@ export class ModelFilterBarComponent implements OnInit, OnChanges {
       downloads_max: null,
       likes_min:     null,
       likes_max:     null,
-      sort_field:     SortField.RepositoryId,
-      sort_order:     SortOrder.Asc,
+      sort_field:    SortField.RepositoryId,
+      sort_order:    SortOrder.Asc,
       limit:         10,
       offset:        0,
     });
 
-    // Limpiar inputs de búsqueda interna
     this.regionFilter     = '';
     this.licFilter        = '';
     this.libFilter        = '';
@@ -336,7 +396,6 @@ export class ModelFilterBarComponent implements OnInit, OnChanges {
     this.otherFilter      = '';
     this.datasetFilter    = '';
 
-    // Resetear arrays filtrados
     this.filteredRegionOptions       = [...this.regionOptions];
     this.filteredLicenceOptions      = [...this.licenceOptions];
     this.filteredLibraryOptions      = [...this.libraryOptions];
@@ -344,7 +403,6 @@ export class ModelFilterBarComponent implements OnInit, OnChanges {
     this.filteredOtherOptions        = [...this.otherOptions];
     this.filteredDatasetOptions      = [...this.datasetOptions];
 
-    // Emitir filtros vacíos
     this.filtersChange.emit(this.form.value as ModelFilters);
   }
 }

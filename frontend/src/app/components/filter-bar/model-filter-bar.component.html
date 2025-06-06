@@ -191,66 +191,96 @@
     <legend>Ranges</legend>
 
     <!-- Created Between -->
-    <mat-form-field appearance="outline" class="field ultra-compact date-pill rounded">
+    <mat-form-field appearance="outline" class="date-range-field">
       <mat-label>Created Between</mat-label>
-      <mat-date-range-input [rangePicker]="createdPicker">
+      <mat-date-range-input [rangePicker]="picker">
         <input
           matStartDate
           formControlName="date_min"
-          placeholder="Start"
+          placeholder="Start date"
+          readonly
         />
         <input
           matEndDate
           formControlName="date_max"
-          placeholder="End"
+          [max]="today"
+          placeholder="End date"
+          readonly
         />
       </mat-date-range-input>
-      <mat-datepicker-toggle matSuffix [for]="createdPicker"></mat-datepicker-toggle>
-      <mat-date-range-picker #createdPicker></mat-date-range-picker>
+      <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-date-range-picker #picker></mat-date-range-picker>
+      <mat-error *ngIf="form.get('date_max')?.hasError('maxToday')">
+        End date cannot be after today.
+      </mat-error>
     </mat-form-field>
 
     <!-- Downloads (min) -->
-    <mat-form-field appearance="outline" class="field ultra-compact rounded">
+    <mat-form-field appearance="outline" class="field">
       <mat-label>Downloads (min)</mat-label>
       <input
         matInput
         type="number"
         formControlName="downloads_min"
+        min="0"
         placeholder="0"
+        (keydown)="preventMinus($event)"
+        (keypress)="preventNonDigits($event)"
       />
+      <mat-error *ngIf="form.get('downloads_min')?.hasError('min')">
+        Must be ≥ 0.
+      </mat-error>
     </mat-form-field>
 
     <!-- Downloads (max) -->
-    <mat-form-field appearance="outline" class="field ultra-compact rounded">
+    <mat-form-field appearance="outline" class="field">
       <mat-label>Downloads (max)</mat-label>
       <input
         matInput
         type="number"
         formControlName="downloads_max"
+        min="0"
         placeholder="∞"
+        (keydown)="preventMinus($event)"
+        (keypress)="preventNonDigits($event)"
       />
+      <mat-error *ngIf="form.get('downloads_max')?.hasError('min')">
+        Must be ≥ 0.
+      </mat-error>
     </mat-form-field>
 
     <!-- Likes (min) -->
-    <mat-form-field appearance="outline" class="field ultra-compact rounded">
+    <mat-form-field appearance="outline" class="field">
       <mat-label>Likes (min)</mat-label>
       <input
         matInput
         type="number"
         formControlName="likes_min"
+        min="0"
         placeholder="0"
+        (keydown)="preventMinus($event)"
+        (keypress)="preventNonDigits($event)"
       />
+      <mat-error *ngIf="form.get('likes_min')?.hasError('min')">
+        Must be ≥ 0.
+      </mat-error>
     </mat-form-field>
 
     <!-- Likes (max) -->
-    <mat-form-field appearance="outline" class="field ultra-compact rounded">
+    <mat-form-field appearance="outline" class="field">
       <mat-label>Likes (max)</mat-label>
       <input
         matInput
         type="number"
         formControlName="likes_max"
+        min="0"
         placeholder="∞"
+        (keydown)="preventMinus($event)"
+        (keypress)="preventNonDigits($event)"
       />
+      <mat-error *ngIf="form.get('likes_max')?.hasError('min')">
+        Must be ≥ 0.
+      </mat-error>
     </mat-form-field>
   </fieldset>
 

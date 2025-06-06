@@ -1,5 +1,3 @@
-// src/app/components/task-filter/task-filter.component.ts
-
 import { Component, Output, EventEmitter } from '@angular/core';
 import { CommonModule, NgFor }            from '@angular/common';
 import { FormsModule }                    from '@angular/forms';
