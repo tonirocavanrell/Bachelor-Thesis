@@ -218,8 +218,8 @@ export class DatasetFilterBarComponent implements OnInit, OnChanges {
       modalities: string[];
       formats: string[];
       tasks_ids: string[];
-      date_min: any;
-      date_max: any;
+      date_min: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+      date_max: any; // eslint-disable-line @typescript-eslint/no-explicit-any
       downloads_min: number | null;
       downloads_max: number | null;
       likes_min: number | null;

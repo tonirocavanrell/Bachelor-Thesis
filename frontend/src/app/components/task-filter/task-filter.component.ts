@@ -10,7 +10,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatChipsModule }     from '@angular/material/chips';
 import { TasksApiService } from 'app/pages/api/tasks-api.service';
 import { MatButtonModule } from '@angular/material/button';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 import {
   trigger,
