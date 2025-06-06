@@ -6,7 +6,7 @@ from fastapi import APIRouter, Query, status
 from sqlalchemy.orm import aliased
 
 from app.config import Settings, get_settings
-from app.models.sql_models import DatasetResponse, FilterDatasetResponse, FilterModelResponse, Model, ModelResponse, OtherTag, PipelineTag, Repository, RepositoryTagLink, RepositoryTaskLink, SortField, SortOrder, Tag, Task, TaskGroup
+from app.models.sql_models import Dataset, DatasetResponse, FilterDatasetResponse, FilterModelResponse, Model, ModelResponse, OtherTag, PipelineTag, Repository, RepositoryTagLink, RepositoryTaskLink, SortField, SortOrder, Tag, Task, TaskGroup
 
 from app.dao import repository_dao
 from app.service import repository_service
@@ -19,6 +19,7 @@ router = APIRouter(prefix="/filter", tags=["Filter"])
 
 @router.get("/models", status_code=status.HTTP_200_OK)
 async def filter_models(
+    search_text: Optional[str] = Query(None, description="Search text to filter models by name"),
     regions: Optional[List[str]] = Query(None),
     licences: Optional[List[str]] = Query(None),
     languages: Optional[List[str]] = Query(None),
@@ -105,6 +106,9 @@ async def filter_models(
     # Filter by tasks
     if tasks:
         query = repository_dao.filter_by_tasks(tasks, query)
+    
+    if search_text and search_text != '':
+        query = repository_dao.get_search_query(search_text, Model, query)
 
     total_count = await repository_dao.get_total_count(query)
 
@@ -123,6 +127,7 @@ async def filter_models(
 
 @router.get("/datasets", status_code=status.HTTP_200_OK)
 async def filter_datasets(
+    search_text: Optional[str] = Query(None, description="Search text to filter models by name"),
     licences: Optional[List[str]] = Query(None),
     languages: Optional[List[str]] = Query(None),
     libraries: Optional[List[str]] = Query(None),
@@ -223,6 +228,9 @@ async def filter_datasets(
     # Filter by tasks
     if tasks:
         query = repository_dao.filter_by_tasks(tasks, query)
+
+    if search_text and search_text != '':
+        query = repository_dao.get_search_query(search_text, Dataset, query)
 
     total_count = await repository_dao.get_total_count(query)
 
