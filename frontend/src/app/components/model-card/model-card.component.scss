@@ -1,31 +1,56 @@
+/* model-card.component.scss */
+
 .wrapper {
-    display: flex;
-    align-items: center;
-    background: #e9ecf0;
-    border: 1px solid #c6d0db;
-    border-radius: 6px;
-    padding: .8rem 1rem;
-    margin: .6rem 0;
-  
-    .avatar { width: 36px; margin-right: .8rem; }
-    .body   { flex: 1 1 auto; }
-    .score  { font-weight: 600; font-size: 1.3rem; }
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  padding: 16px;
+  background-color: #fafafa;
 }
 
-.model-btn {
+.body {
+  display: flex;
+  flex-direction: column;
+}
+
+.model-title-container {
+  display: flex;
+  align-items: center;
+  font-size: 1.2rem;
+  margin-bottom: 8px;
+}
+
+.model-author-btn,
+.model-repo-btn {
   background: none;
   border: none;
-  padding: 0;
+  color: #000000;
+  font-weight: 600;
   cursor: pointer;
-  text-align: left;
-}
-
-.model-btn:focus {
-  outline: 2px solid #1976d2;
-  outline-offset: 2px;
-}
-
-.model-title {
+  padding: 0;
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.2rem;
+}
+
+.model-author-btn:hover,
+.model-repo-btn:hover {
+  color: #365b6d
+}
+
+.slash {
+  margin: 0 4px;
+  font-size: 1.2rem;
+  color: #333;
+}
+
+.meta {
+  font-size: 0.9rem;
+  color: #555;
+}
+
+/* If you want to align the icons nicely: */
+.meta mat-icon {
+  vertical-align: middle;
+  font-size: 1rem;
+  margin-right: 4px;
 }

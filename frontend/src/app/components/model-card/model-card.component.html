@@ -1,15 +1,39 @@
 <div class="wrapper">
   <div class="body">
-    <button type="button" class="model-btn" (click)="openOnHuggingFace()">
-      <h3 class="model-title">{{ model.modelId }}</h3>
-    </button>
+    <!-- 
+      Instead of a single button that wraps the entire “author/repoName”, 
+      we split it into two clickable <span> elements. 
+      If you prefer one button, just wrap {{ model.modelId }} in a single (click) that calls openOnHuggingFace().
+    -->
+    <div class="model-title-container">
+      <!-- AUTHOR segment -->
+      <button
+        type="button"
+        class="model-author-btn"
+        (click)="openAuthorPage()"
+      >
+        {{ author }}
+      </button>
+      <span class="slash"><h3>/</h3></span>
+      <!-- REPO segment -->
+      <button
+        type="button"
+        class="model-repo-btn"
+        (click)="openOnHuggingFace()"
+      >
+        {{ repoName }}
+      </button>
+    </div>
+
     <p class="meta">
-      <ng-container *ngIf="model.createdAt as dt">
+      <ng-container *ngIf="model.createdAt as dt; else noDate">
         Created: {{ dt | date:'short' }}
       </ng-container>
+      <ng-template #noDate>Created: —</ng-template>
+
       • <mat-icon inline>download</mat-icon> {{ model.downloads | number }}
       • <mat-icon inline>favorite</mat-icon> {{ model.likes | number }}
-      • <mat-icon inline>memory</mat-icon> {{ model.size | number }} bytes
+      • <mat-icon inline>memory</mat-icon> {{ model.size | bytes }}
     </p>
   </div>
 </div>
