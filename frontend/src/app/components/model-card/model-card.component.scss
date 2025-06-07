@@ -24,17 +24,18 @@
 .model-repo-btn {
   background: none;
   border: none;
-  color: #000000;
+  color: #000;
   font-weight: 600;
   cursor: pointer;
   padding: 0;
   margin: 0;
   font-size: 1.2rem;
+  transition: color 0.2s ease;
 }
 
 .model-author-btn:hover,
 .model-repo-btn:hover {
-  color: #365b6d
+  color: #365b6d;
 }
 
 .slash {
@@ -46,11 +47,87 @@
 .meta {
   font-size: 0.9rem;
   color: #555;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
-/* If you want to align the icons nicely: */
+/* Align icons */
 .meta mat-icon {
   vertical-align: middle;
   font-size: 1rem;
   margin-right: 4px;
+}
+
+/* TASKS DROPDOWN BUTTON */
+.tasks-toggle-btn {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  color: #365b6d;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.tasks-toggle-btn:hover {
+  background-color: rgba(54, 91, 109, 0.1);
+  transform: translateY(-1px);
+}
+
+.tasks-toggle-btn:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(54, 91, 109, 0.3);
+}
+
+/* TASKS PANEL */
+.tasks-panel {
+  margin-top: 8px;
+  padding: 12px;
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  transition: max-height 0.3s ease, padding 0.3s ease, border 0.3s ease;
+  overflow: hidden;
+  max-height: 500px;  /* expanded state */
+}
+
+.tasks-panel.collapsed {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border: none;
+}
+
+.tasks-panel ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.tasks-panel li {
+  margin-bottom: 12px;
+}
+
+.tasks-panel li:last-child {
+  margin-bottom: 0;
+}
+
+.tasks-panel strong {
+  display: block;
+  font-size: 1rem;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+.tasks-panel .reasoning {
+  font-size: 0.875rem;
+  color: #555;
+  line-height: 1.4;
+  margin: 0;
 }

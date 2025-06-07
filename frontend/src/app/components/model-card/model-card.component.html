@@ -1,10 +1,5 @@
 <div class="wrapper">
   <div class="body">
-    <!-- 
-      Instead of a single button that wraps the entire “author/repoName”, 
-      we split it into two clickable <span> elements. 
-      If you prefer one button, just wrap {{ model.modelId }} in a single (click) that calls openOnHuggingFace().
-    -->
     <div class="model-title-container">
       <!-- AUTHOR segment -->
       <button
@@ -34,6 +29,25 @@
       • <mat-icon inline>download</mat-icon> {{ model.downloads | number }}
       • <mat-icon inline>favorite</mat-icon> {{ model.likes | number }}
       • <mat-icon inline>memory</mat-icon> {{ model.size | bytes }}
+      <button class="tasks-toggle-btn" mat-button (click)="toggleTasks()">
+        Software Engineering Tasks {{ showTasks ? '▾' : '▸' }}
+      </button>
     </p>
+    <!-- Tasks dropdown trigger -->
+    
+    <!-- Tasks list panel -->
+    <div 
+      *ngIf="showTasks"
+      [class.tasks-panel]="true"
+      [class.expanded]="showTasks"
+      [class.collapsed]="!showTasks"
+    >
+      <ul>
+        <li *ngFor="let t of model.tasks">
+          <strong>{{ t.name }}</strong>
+          <p class="reasoning">{{ t.reasoning || '—' }}</p>
+        </li>
+      </ul>
+    </div>
   </div>
 </div>

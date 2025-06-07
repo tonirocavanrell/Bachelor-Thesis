@@ -1,4 +1,10 @@
+import os
+import sys
 from sqlalchemy import text
+
+script_dir = os.path.dirname(os.path.abspath(__file__))
+backend_root = os.path.abspath(os.path.join(script_dir, "../.."))
+sys.path.append(backend_root)
 
 from app.db import db
 

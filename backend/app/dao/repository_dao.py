@@ -85,8 +85,10 @@ def filter_by_tasks(
 ):
     repo_task_link_alias_1 = aliased(RepositoryTaskLink)
     task_alias_1 = aliased(Task)
+    
+    lowered_tasks = [t.strip().lower() for t in tasks]
 
-    for task_name in tasks:
+    for task_name in lowered_tasks:
         subq = (
             select(1)
             .select_from(repo_task_link_alias_1)
@@ -96,7 +98,7 @@ def filter_by_tasks(
             )
             .where(
                 repo_task_link_alias_1.repository_id == Repository.repository_id,
-                task_alias_1.name == task_name,
+                func.lower(task_alias_1.name) == task_name,
             )
         )
         query = query.where(exists(subq))
@@ -159,4 +161,14 @@ def get_search_query(
     
     pattern = f"%{search_term}%"
     query = query.where(column.ilike(pattern))
+    return query
+
+
+async def fetch_tasks_links(repo_ids):
+    query = (
+        select(RepositoryTaskLink.repository_id, Task.name, RepositoryTaskLink.reasoning)
+        .join(Task, RepositoryTaskLink.task_id == Task.task_id)
+        .where(RepositoryTaskLink.repository_id.in_(repo_ids))
+    )
+    
     return query

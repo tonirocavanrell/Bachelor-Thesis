@@ -3,6 +3,11 @@ export interface RawModelsResponse {
   list_models: ModelResponse[];
 }
 
+export interface TaskWithReasoning {
+  name: string;
+  reasoning?: string;
+}
+
 export interface ModelResponse {
   model_id:      string;
   size:          number;
@@ -10,4 +15,5 @@ export interface ModelResponse {
   downloads:     number;
   likes:         number;
   created_at:    string;
+  tasks:      TaskWithReasoning[];
 }
