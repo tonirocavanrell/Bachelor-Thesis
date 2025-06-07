@@ -5,7 +5,7 @@ import { FormsModule }                    from '@angular/forms';
 import { MatIconModule }      from '@angular/material/icon';
 import { MatInputModule }     from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatChipsModule }     from '@angular/material/chips';
+import { MatChipsModule, MatChipSelectionChange }     from '@angular/material/chips';
 import { TasksApiService } from 'app/pages/api/tasks-api.service';
 import { MatButtonModule } from '@angular/material/button';
 
@@ -96,6 +96,30 @@ export class TaskFilterComponent {
 
   /** When a chip is selected/deselected, emit the new active‐list. */
   toggle(chip: string) {
+    if (this.active.has(chip)) {
+      this.active.delete(chip);
+    } else {
+      this.active.add(chip);
+    }
+    this.tasksChange.emit(Array.from(this.active));
+  }
+
+  get selectedTasks(): string[] {
+    return Array.from(this.active);
+  }
+
+  // accept *just* the array of strings
+  onListSelectionChange(values: string[]) {
+    this.active = new Set(values);
+    this.tasksChange.emit(values);
+  }
+
+  onChipSelection(event: MatChipSelectionChange, chip: string) {
+    // only respond to actual user clicks
+    if (!event.isUserInput) {
+      return;
+    }
+
     if (this.active.has(chip)) {
       this.active.delete(chip);
     } else {

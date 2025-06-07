@@ -3,6 +3,10 @@ import { CommonModule }  from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { BytesPipe } from 'app/services/bytes.pipe';
 
+export interface TaskWithReasoning {
+  name: string;
+  reasoning?: string;
+}
 
 export interface ModelSummary {
   modelId:    string;
@@ -10,6 +14,7 @@ export interface ModelSummary {
   createdAt:  Date | null;
   downloads:  number;
   likes:      number;
+  tasks:      TaskWithReasoning[];
 }
 
 @Component({
@@ -21,6 +26,8 @@ export interface ModelSummary {
 })
 export class ModelCardComponent {
   @Input({ required: true }) model!: ModelSummary;
+
+  showTasks = false;
 
   get author(): string {
     // If there is no slash, just return the whole thing
@@ -47,5 +54,9 @@ export class ModelCardComponent {
 
   openAuthorPage(): void {
     window.open(this.authorUrl, '_blank', 'noopener,noreferrer');
+  }
+
+  toggleTasks(): void {
+    this.showTasks = !this.showTasks;
   }
 }

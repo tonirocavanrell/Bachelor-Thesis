@@ -61,6 +61,7 @@ export class ModelsPageComponent {
             downloads: m.downloads,
             likes:     m.likes,
             size:      m.size,
+            tasks:     m.tasks
           }));
           this.viewModels.set(sums);
           this.totalCount.set(resp.total_count);

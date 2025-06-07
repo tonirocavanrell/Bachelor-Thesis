@@ -1,3 +1,4 @@
+from collections import defaultdict
 from datetime import datetime
 import logging
 from typing import List, Optional
@@ -6,10 +7,11 @@ from fastapi import APIRouter, Query, status
 from sqlalchemy.orm import aliased
 
 from app.config import Settings, get_settings
-from app.models.sql_models import Dataset, DatasetResponse, FilterDatasetResponse, FilterModelResponse, Model, ModelResponse, OtherTag, PipelineTag, Repository, RepositoryTagLink, RepositoryTaskLink, SortField, SortOrder, Tag, Task, TaskGroup
+from app.models.sql_models import Dataset, DatasetResponse, FilterDatasetResponse, FilterModelResponse, Model, ModelResponse, OtherTag, PipelineTag, Repository, RepositoryTagLink, RepositoryTaskLink, SortField, SortOrder, Tag, Task, TaskGroup, TaskWithReasoning
 
 from app.dao import repository_dao
 from app.service import repository_service
+from app.db import db
 
 log = logging.getLogger('uvicorn')
 
@@ -57,10 +59,33 @@ async def filter_models(
     query = repository_dao.add_limit(query, offset=offset, limit=limit)
 
     rows = await repository_dao.get_rows_from_query(query)
+    
+    repo_ids = [r.repository_id for r in rows]
+    
+    if repo_ids:
+        stmt = await repository_dao.fetch_tasks_links(repo_ids)
+        result = await db.session.execute(stmt)
+        task_rows = result.all()
+        task_map: dict[int, list[TaskWithReasoning]] = defaultdict(list)
+        for repo, name, reasoning in task_rows:
+            task_map[repo].append(TaskWithReasoning(name=name, reasoning=reasoning))
+    else:
+        task_map = {}
 
     result_models = FilterModelResponse(
         total_count=total_count,
-        list_models=[ModelResponse(**r) for r in rows]
+        list_models=[
+            ModelResponse(
+                model_id=r.model_id,
+                size=r.size,
+                repository_id=r.repository_id,
+                downloads=r.downloads,
+                likes=r.likes,
+                created_at=r.created_at,
+                tasks=task_map.get(r.repository_id, []),
+            )
+            for r in rows
+        ]
     )
 
     return result_models
@@ -303,14 +328,21 @@ async def get_task_filters() -> List[TaskGroup]:
     rows = await repository_dao.get_task_filters()
     # rows tiene elementos (actividad, nombre)
 
-    groups: dict[str, list[str]] = {}
+    groups: dict[str, set[str]] = {}
     for activity, name in rows:
         key = activity or "No category"
-        groups.setdefault(key, []).append(name)
 
-    task_groups: list[TaskGroup] = []
-    for activity, names in groups.items():
-        names.sort()
-        task_groups.append(TaskGroup(name=activity, chips=names))
+        # normalize to lowercase then title-case
+        clean = name.strip().lower().title()
+        groups.setdefault(key, set()).add(clean)
 
+    # build your TaskGroup list
+    task_groups: list[TaskGroup] = [
+        TaskGroup(name=activity, chips=sorted(chip_set))
+        for activity, chip_set in groups.items()
+    ]
+
+    # 3) Sort by number of chips, descending
+    task_groups.sort(key=lambda tg: len(tg.chips), reverse=True)
+    
     return task_groups

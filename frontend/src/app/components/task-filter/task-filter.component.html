@@ -17,17 +17,16 @@
 
   <!-- Only show the chips if the group is NOT collapsed -->
   <mat-chip-listbox
-    multiple
-    class="chips-container"
-    [@expandCollapse]="isCollapsed(group.name) ? 'closed' : 'open'"
-    [style.overflow]="'hidden'"
+  multiple
+  class="chips-container"
+  [@expandCollapse]="isCollapsed(group.name) ? 'closed' : 'open'"
+>
+  <mat-chip-option
+    *ngFor="let chip of group.chips"
+    [selected]="active.has(chip)"
+    (selectionChange)="onChipSelection($event, chip)"
   >
-    <mat-chip-option
-      *ngFor="let chip of group.chips"
-      (selectionChange)="toggle(chip)"
-      [selected]="active.has(chip)"
-    >
-      {{ chip }}
-    </mat-chip-option>
-  </mat-chip-listbox>
+    {{ chip }}
+  </mat-chip-option>
+</mat-chip-listbox>
 </div>

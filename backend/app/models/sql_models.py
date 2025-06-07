@@ -114,7 +114,13 @@ class Model(SQLModel, table=True):
     size: Optional[float] = Field(default=None)
 
     repository: Optional[Repository] = Relationship(back_populates="models")
-    
+
+
+class TaskWithReasoning(SQLModel):
+    name: str
+    reasoning: Optional[str]
+
+
 class ModelResponse(BaseModel):
     model_id: str
     size: Optional[float]
@@ -122,6 +128,7 @@ class ModelResponse(BaseModel):
     downloads: Optional[int]
     likes: Optional[int]
     created_at: Optional[datetime]
+    tasks: List[TaskWithReasoning]
 
     class Config:
         from_attributes = True
