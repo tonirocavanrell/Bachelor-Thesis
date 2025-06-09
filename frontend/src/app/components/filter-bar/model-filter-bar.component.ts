@@ -317,7 +317,7 @@ export class ModelFilterBarComponent implements OnInit, OnChanges {
     if (this.form.invalid) return;
     const raw = { ...this.form.value } as any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-    const normalize = (v: any): string | undefined => {
+    const normalize = (v: any): string | undefined => { // eslint-disable-line @typescript-eslint/no-explicit-any
       if (v == null) return undefined;
       const d = v instanceof Date ? v : new Date(v);
       if (isNaN(d.getTime())) return undefined;

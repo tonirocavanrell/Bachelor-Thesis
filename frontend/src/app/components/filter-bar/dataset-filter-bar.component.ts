@@ -217,6 +217,12 @@ export class DatasetFilterBarComponent implements OnInit, OnChanges {
       : null;
   }
 
+  preventMinus(event: KeyboardEvent) {
+    if (event.key === '-') {
+      event.preventDefault();
+    }
+  }
+
   // Prevent anything but digits, backspace, arrow keys, etc.
   preventNonDigits(event: KeyboardEvent) {
     const allowedKeys = [
@@ -297,7 +303,7 @@ export class DatasetFilterBarComponent implements OnInit, OnChanges {
     if (raw.likes_min != null)     payload.likes_min     = raw.likes_min;
     if (raw.likes_max != null)     payload.likes_max     = raw.likes_max;
 
-    const normalize = (v: any): string | undefined => {
+    const normalize = (v: any): string | undefined => { // eslint-disable-line @typescript-eslint/no-explicit-any
       if (v == null) return undefined;
       const d = v instanceof Date ? v : new Date(v);
       if (isNaN(d.getTime())) return undefined;
