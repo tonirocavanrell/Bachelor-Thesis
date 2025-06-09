@@ -189,24 +189,34 @@ export class DatasetFilterBarComponent implements OnInit, OnChanges {
   // Custom validator for date_max: must be ≤ today
   // Prevent user from selecting a future date in date_max
   maxTodayValidator(control: AbstractControl): ValidationErrors | null {
-    const picked: Date = control.value;
-    if (!picked) return null;
+    const raw = control.value;
+    if (!raw) {
+      return null;
+    }
+
+    // coerce into a real Date
+    const picked = raw instanceof Date ? raw : new Date(raw);
+    if (isNaN(picked.getTime())) {
+      return null;
+    }
+
     const selected = new Date(
       picked.getFullYear(),
       picked.getMonth(),
       picked.getDate()
     );
+    const now = new Date();
     const todayOnly = new Date(
-      this.today.getFullYear(),
-      this.today.getMonth(),
-      this.today.getDate()
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate()
     );
+
     return selected > todayOnly
       ? { maxToday: { actual: picked, allowed: todayOnly } }
       : null;
   }
 
-  // Prevent typing “-” in a number field
   preventMinus(event: KeyboardEvent) {
     if (event.key === '-') {
       event.preventDefault();
@@ -293,13 +303,21 @@ export class DatasetFilterBarComponent implements OnInit, OnChanges {
     if (raw.likes_min != null)     payload.likes_min     = raw.likes_min;
     if (raw.likes_max != null)     payload.likes_max     = raw.likes_max;
 
-    if (raw.date_min) {
-      const realStart: Date = raw.date_min._d ?? raw.date_min;
-      payload.date_min = realStart.toISOString().slice(0, 19);
+    const normalize = (v: any): string | undefined => { // eslint-disable-line @typescript-eslint/no-explicit-any
+      if (v == null) return undefined;
+      const d = v instanceof Date ? v : new Date(v);
+      if (isNaN(d.getTime())) return undefined;
+      return d.toISOString().slice(0, 19);
+    };
+
+    const minIso = normalize(raw.date_min);
+    const maxIso = normalize(raw.date_max);
+
+    if (minIso) {
+      payload.date_min = minIso;
     }
-    if (raw.date_max) {
-      const realEnd: Date = raw.date_max._d ?? raw.date_max;
-      payload.date_max = realEnd.toISOString().slice(0, 19);
+    if (maxIso) {
+      payload.date_max = maxIso;
     }
 
     payload.sort_field = raw.sort_field;

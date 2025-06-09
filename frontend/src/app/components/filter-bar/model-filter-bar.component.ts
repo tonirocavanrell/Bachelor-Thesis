@@ -189,17 +189,25 @@ export class ModelFilterBarComponent implements OnInit, OnChanges {
   // Custom validator for date_max: must be ≤ today
   // Prevent user from selecting a future date in date_max
   maxTodayValidator(control: AbstractControl): ValidationErrors | null {
-    const picked: Date = control.value;
-    if (!picked) return null;
+    const raw = control.value;
+    if (!raw) return null;
+
+    const picked = raw instanceof Date ? raw : new Date(raw);
+
+    if (isNaN(picked.getTime())) {
+      return null;
+    }
+
     const selected = new Date(
       picked.getFullYear(),
       picked.getMonth(),
       picked.getDate()
     );
+    const now = new Date();
     const todayOnly = new Date(
-      this.today.getFullYear(),
-      this.today.getMonth(),
-      this.today.getDate()
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate()
     );
     return selected > todayOnly
       ? { maxToday: { actual: picked, allowed: todayOnly } }
@@ -309,13 +317,24 @@ export class ModelFilterBarComponent implements OnInit, OnChanges {
     if (this.form.invalid) return;
     const raw = { ...this.form.value } as any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-    if (raw.date_min) {
-      raw.date_min = (raw.date_min as Date).toISOString().slice(0, 19);
+    const normalize = (v: any): string | undefined => { // eslint-disable-line @typescript-eslint/no-explicit-any
+      if (v == null) return undefined;
+      const d = v instanceof Date ? v : new Date(v);
+      if (isNaN(d.getTime())) return undefined;
+      return d.toISOString().slice(0, 19);
+    };
+
+    const minIso = normalize(raw.date_min);
+    const maxIso = normalize(raw.date_max);
+
+    if (minIso) {
+    raw.date_min = minIso;
     } else {
       delete raw.date_min;
     }
-    if (raw.date_max) {
-      raw.date_max = (raw.date_max as Date).toISOString().slice(0, 19);
+
+    if (maxIso) {
+      raw.date_max = maxIso;
     } else {
       delete raw.date_max;
     }
