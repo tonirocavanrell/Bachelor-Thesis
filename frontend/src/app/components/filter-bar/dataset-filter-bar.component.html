@@ -23,15 +23,12 @@
       <mat-select
         formControlName="licences"
         multiple
-        (openedChange)="onLicSelectOpen($event)"
       >
         <ng-template matSelectHeader>
           <mat-form-field appearance="fill" class="filter-input">
             <input
               matInput
               placeholder="Filter licenses…"
-              [(ngModel)]="licFilter"
-              (ngModelChange)="filterLicences()"
               autocomplete="off"
             />
           </mat-form-field>
@@ -48,15 +45,12 @@
       <mat-select
         formControlName="libraries"
         multiple
-        (openedChange)="onLibSelectOpen($event)"
       >
         <ng-template matSelectHeader>
           <mat-form-field appearance="fill" class="filter-input">
             <input
               matInput
               placeholder="Filter libraries…"
-              [(ngModel)]="libFilter"
-              (ngModelChange)="filterLibraries()"
               autocomplete="off"
             />
           </mat-form-field>
@@ -73,15 +67,12 @@
       <mat-select
         formControlName="languages"
         multiple
-        (openedChange)="onLangSelectOpen($event)"
       >
         <ng-template matSelectHeader>
           <mat-form-field appearance="fill" class="filter-input">
             <input
               matInput
               placeholder="Filter languages…"
-              [(ngModel)]="langFilter"
-              (ngModelChange)="filterLanguages()"
               autocomplete="off"
             />
           </mat-form-field>

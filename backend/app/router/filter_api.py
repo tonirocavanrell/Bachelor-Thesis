@@ -1,13 +1,13 @@
 from collections import defaultdict
 from datetime import datetime
 import logging
-from typing import List, Optional
+from typing import Dict, List, Optional
 from fastapi.responses import StreamingResponse
 from fastapi import APIRouter, Query, status
 from sqlalchemy.orm import aliased
 
 from app.config import Settings, get_settings
-from app.models.sql_models import Dataset, DatasetResponse, FilterDatasetResponse, FilterModelResponse, Model, ModelResponse, OtherTag, PipelineTag, Repository, RepositoryTagLink, RepositoryTaskLink, SortField, SortOrder, Tag, Task, TaskGroup, TaskWithReasoning
+from app.models.sql_models import CategoryFilter, Dataset, DatasetResponse, FilterDatasetResponse, FilterModelResponse, Model, ModelResponse, Repository, RepositoryTagLink, RepositoryTaskLink, RepositoryTypeEnum, SortField, SortOrder, Tag, Task, TaskGroup, TaskWithReasoning
 
 from app.dao import repository_dao
 from app.service import repository_service
@@ -27,8 +27,8 @@ async def filter_models(
     languages: Optional[List[str]] = Query(None),
     libraries: Optional[List[str]] = Query(None),
     tasks: Optional[List[str]] = Query(None),
-    pipeline_tags: Optional[List[PipelineTag]] = Query(None),
-    other_tags: Optional[List[OtherTag]] = Query(None),
+    pipeline_tags: Optional[List[str]] = Query(None),
+    other_tags: Optional[List[str]] = Query(None),
     datasets: Optional[List[str]] = Query(None),
     date_min: Optional[datetime] = Query(None),
     date_max: Optional[datetime] = Query(None),
@@ -189,7 +189,7 @@ async def filter_datasets(
 
     # Filter by tasks_ids
     if tasks_ids:
-        query = repository_dao.add_filter(repo_tag_link_alias_9, tag_alias_9, 'dataset', 'tasks_ids', tasks_ids, query)
+        query = repository_dao.add_filter(repo_tag_link_alias_9, tag_alias_9, 'dataset', 'task_ids', tasks_ids, query)
 
     # Filter by tasks
     if tasks:
@@ -346,3 +346,30 @@ async def get_task_filters() -> List[TaskGroup]:
     task_groups.sort(key=lambda tg: len(tg.chips), reverse=True)
     
     return task_groups
+
+
+@router.get(
+    "/tag-filters",
+    response_model=List[CategoryFilter],
+    summary="Get all tag-based filters for a specific repository type",
+)
+async def get_tag_filters(
+    type: RepositoryTypeEnum
+) -> List[CategoryFilter]:
+    """
+    Returns a list of CategoryFilter, one per Tag.category_name,
+    each containing a map of tag-value → tag-label for tags used
+    by at least one repository of type MODEL.
+    """
+    rows = await repository_dao.fetch_tag_filters(type)
+
+    # Group into a dict[category_name, dict[value, label]]
+    groups: Dict[str, Dict[str, str]] = {}
+    for category_name, value, label in rows:
+        groups.setdefault(category_name, {})[value] = label
+
+    # Build the response list
+    return [
+        CategoryFilter(category=cat, options=opts)
+        for cat, opts in groups.items()
+    ]

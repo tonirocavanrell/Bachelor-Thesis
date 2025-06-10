@@ -3,7 +3,7 @@ import enum
 
 from pydantic import BaseModel
 from app.config import Settings, get_settings
-from typing import Optional, List
+from typing import Dict, Optional, List
 from sqlmodel import TEXT, VARCHAR, SQLModel, Field, Relationship, DateTime, UniqueConstraint
 from sqlalchemy import Enum, Column
 
@@ -47,6 +47,10 @@ class Tag(SQLModel, table=True):
         back_populates="tags",
         link_model=RepositoryTagLink
     )
+    
+class CategoryFilter(SQLModel):
+    category: str
+    options: Dict[str, str]
 
     
 """
@@ -166,76 +170,8 @@ class FilterDatasetResponse(BaseModel):
 class TaskGroup(BaseModel):
     name: str
     chips: List[str]
-        
-        
-"""
-TAG CATEGORIES FOR BETTER FILTERING
-"""
-class OtherTag(str, enum.Enum):
-    endpoints_compatible = "endpoints_compatible"
-    autotrain_compatible = "autotrain_compatible"
-    eight_bit = "8-bit"
-    four_bit = "4-bit"
-    moe = "moe"
-    text_generation_inference = "text-generation-inference"
-    model_index = "model-index"
-    merge = "merge"
-    custom_code = "custom_code"
-    text_embeddings_inference = "text-embeddings-inference"
-    co2_eq_emissions = "co2_eq_emissions"
-    
-class PipelineTag(str, enum.Enum):
-    text_classification = "text-classification"
-    token_classification = "token-classification"
-    table_question_answering = "table-question-answering"
-    question_answering = "question-answering"
-    zero_shot_classification = "zero-shot-classification"
-    translation = "translation"
-    summarization = "summarization"
-    feature_extraction = "feature-extraction"
-    text_generation = "text-generation"
-    text2text_generation = "text2text-generation"
-    fill_mask = "fill-mask"
-    sentence_similarity = "sentence-similarity"
-    text_to_speech = "text-to-speech"
-    text_to_audio = "text-to-audio"
-    automatic_speech_recognition = "automatic-speech-recognition"
-    audio_to_audio = "audio-to-audio"
-    audio_classification = "audio-classification"
-    audio_text_to_text = "audio-text-to-text"
-    voice_activity_detection = "voice-activity-detection"
-    depth_estimation = "depth-estimation"
-    image_classification = "image-classification"
-    object_detection = "object-detection"
-    image_segmentation = "image-segmentation"
-    text_to_image = "text-to-image"
-    image_to_text = "image-to-text"
-    image_to_image = "image-to-image"
-    image_to_video = "image-to-video"
-    unconditional_image_generation = "unconditional-image-generation"
-    video_classification = "video-classification"
-    reinforcement_learning = "reinforcement-learning"
-    robotics = "robotics"
-    tabular_classification = "tabular-classification"
-    tabular_regression = "tabular-regression"
-    text_ranking = "text-ranking"
-    time_series_forecasting = "time-series-forecasting"
-    text_to_video = "text-to-video"
-    image_text_to_text = "image-text-to-text"
-    visual_question_answering = "visual-question-answering"
-    document_question_answering = "document-question-answering"
-    zero_shot_image_classification = "zero-shot-object-detection"
-    graph_ml = "graph-ml"
-    mask_generation = "mask-generation"
-    zero_shot_object_detection = "zero-shot-object-detection"
-    text_to_3d = "text-to-3d"
-    image_to_3d = "image-to-3d"
-    image_feature_extraction = "image-feature-extraction"
-    video_text_to_text = "video-text-to-text"
-    keypoint_detection = "keypoint-detection"
-    visual_document_retrieval = "visual-document-retrieval"
-    any_to_any = "any-to-any"
-    
+
+
 class SortField(str, enum.Enum):
     repository_id = "repository_id"
     created_at = "created_at"

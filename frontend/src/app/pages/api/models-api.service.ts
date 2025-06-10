@@ -27,9 +27,14 @@ export interface ModelFilters {
   offset?:        number;
 }
 
+export interface CategoryFilter {
+  category: string;
+  options: Record<string, string>;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ModelsApiService {
-  private readonly BASE = `${environment.apiUrl}/filter/models`;
+  private readonly BASE = `${environment.apiUrl}/filter`;
 
   constructor(private http: HttpClient) {}
 
@@ -52,7 +57,7 @@ export class ModelsApiService {
         params = params.set(key, value.toString());
       }
     });
-    return this.http.get<RawModelsResponse>(this.BASE, { params });
+    return this.http.get<RawModelsResponse>(`${this.BASE}/models`, { params });
   }
 
   /** GET /filter/models/export_csv?…  returns a Blob (CSV) */
@@ -74,9 +79,15 @@ export class ModelsApiService {
         params = params.set(key, value.toString());
       }
     });
-    return this.http.get(`${this.BASE}/export_csv`, {
+    return this.http.get(`${this.BASE}/models/export_csv`, {
       params,
       responseType: 'blob'
     });
+  }
+
+
+  /** GET /filter/tag-filters */
+  getTagFilters(): Observable<CategoryFilter[]> {
+    return this.http.get<CategoryFilter[]>(`${this.BASE}/tag-filters?type=model`);
   }
 }
