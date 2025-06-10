@@ -11,7 +11,7 @@ from sqlmodel import select
 from app.db import db
 from app.models.mdl_staging_models import HFModelRaw, HFModelStaging
 from app.config import get_settings, Settings
-from app.utils.scripts.filter_gemini import get_reasoning
+from app.utils.insert_new_models.filter_gemini import get_reasoning
 from app.utils.utils_funcs import se_activities, se_tasks
 
 log = logging.getLogger("uvicorn")

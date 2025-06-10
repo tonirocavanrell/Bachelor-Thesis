@@ -28,10 +28,10 @@ class RepositoryTagLink(SQLModel, table=True):
     __tablename__ = settings.repository_tag_link_table
     
     repository_id: Optional[int] = Field(
-        default=None, foreign_key="repository.repository_id", primary_key=True
+        default=None, foreign_key="repository.repository_id", primary_key=True, ondelete="CASCADE"
     )
     tag_id: Optional[int] = Field(
-        default=None, foreign_key="tag.id", primary_key=True
+        default=None, foreign_key="tag.id", primary_key=True, ondelete="CASCADE"
     )
 
 
@@ -55,8 +55,8 @@ class Tag(SQLModel, table=True):
 """
 class RepositoryTaskLink(SQLModel, table=True):
     __tablename__ = settings.repository_task_link_table
-    repository_id: int = Field(foreign_key="repository.repository_id", primary_key=True)
-    task_id: int = Field(foreign_key="task.task_id", primary_key=True)
+    repository_id: int = Field(foreign_key="repository.repository_id", primary_key=True, ondelete="CASCADE")
+    task_id: int = Field(foreign_key="task.task_id", primary_key=True, ondelete="CASCADE")
     reasoning: Optional[str] = Field(sa_column=Column(TEXT), description="Why this model was selected for this task")
     
 class Task(SQLModel, table=True):
@@ -109,7 +109,7 @@ class Model(SQLModel, table=True):
     Model table to store information about models.
     """
     __tablename__ = settings.model_table
-    repository_id: int = Field(foreign_key="repository.repository_id", primary_key=True)
+    repository_id: int = Field(foreign_key="repository.repository_id", primary_key=True, ondelete="CASCADE")
     model_id: str = Field(index=True, max_length=255)
     size: Optional[float] = Field(default=None)
 
@@ -142,7 +142,7 @@ class Dataset(SQLModel, table=True):
     Dataset table to store information about datasets.
     """
     __tablename__ = settings.dataset_table
-    repository_id: int = Field(foreign_key="repository.repository_id", primary_key=True)
+    repository_id: int = Field(foreign_key="repository.repository_id", primary_key=True, ondelete="CASCADE")
     dataset_id: str = Field(index=True, max_length=255)
     author: Optional[str] = Field(default=None, max_length=255)
     

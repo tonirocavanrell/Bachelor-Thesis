@@ -12,7 +12,7 @@ from app.db import db
 
 # your imports—adjust paths as needed
 from app.models.mdl_staging_models import HFModelRaw
-from app.utils.scripts.get_mdls_tasks_readme import get_readme
+from app.utils.insert_new_models.get_mdls_tasks_readme import get_readme
 
 load_dotenv()
 logging.basicConfig(level=logging.INFO)

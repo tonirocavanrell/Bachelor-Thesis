@@ -4,7 +4,7 @@ import re
 import google.generativeai as genai
 
 from app.utils.utils_funcs import get_abstract
-from app.utils.scripts.get_mdls_tasks_readme import get_readme
+from app.utils.insert_new_models.get_mdls_tasks_readme import get_readme
 from app.config import Settings, get_settings
 
 settings: Settings = get_settings()
