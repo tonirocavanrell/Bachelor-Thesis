@@ -39,6 +39,11 @@
       [dataset]="m">
     </app-dataset-card>
 
+    <!-- Show message if no models found -->
+    <div class="no-models" *ngIf="!viewDatasets()?.length">
+      <p>No datasets found.</p>
+    </div>
+
     <mat-paginator
       [length]="totalCount()"
       [pageSize]="filters().limit"
