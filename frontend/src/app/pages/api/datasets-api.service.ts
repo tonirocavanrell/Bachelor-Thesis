@@ -30,7 +30,7 @@ export interface DatasetFilters {
 
 export interface CategoryFilter {
   category: string;
-  options: { [value: string]: string };
+  options: Record<string, string>;
 }
 
 @Injectable({ providedIn: 'root' })

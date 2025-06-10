@@ -90,11 +90,6 @@ export class DatasetFilterBarComponent implements OnInit, OnChanges {
   filteredtaskIdsOptions: SelectOption[] = [];
   filtereddisciplineOptions: SelectOption[] = [];
 
-  // Inline‐search models
-  licFilter  = '';
-  libFilter  = '';
-  langFilter = '';
-
   constructor(
     private fb: FormBuilder,
     private datasetsApi: DatasetsApiService
