@@ -29,34 +29,44 @@
 
   <!-- Main content -->
   <mat-sidenav-content class="content">
-    <button
-      mat-icon-button
-      (click)="drawer.toggle()"
-      *ngIf="!responsiveService.largeWidth()"
-    >
-      <mat-icon>menu</mat-icon>
-    </button>
+    <div class="content-toolbar">
+      <button
+        mat-icon-button
+        (click)="drawer.toggle()"
+        *ngIf="!responsiveService.largeWidth()"
+      >
+        <mat-icon>menu</mat-icon>
+      </button>
+    
 
-    <h2 class="title">Models</h2>
+      <h2 class="title">Models</h2>
 
-    <!-- Pass the current filter‐signal value, not “combinedFilters” -->
-    <app-model-filter-bar
-      [initialFilters]="filters()"
-      [tasks]="filters().tasks"
-      (filtersChange)="onFiltersChange($event)">
-    </app-model-filter-bar>
+      <!-- Pass the current filter‐signal value, not “combinedFilters” -->
+      <app-model-filter-bar
+        [initialFilters]="filters()"
+        [tasks]="filters().tasks"
+        (filtersChange)="onFiltersChange($event)">
+      </app-model-filter-bar>
+    </div>
 
     <!-- List the filtered models -->
-    <app-model-card
-      *ngFor="let m of viewModels()"
-      [model]="m">
-    </app-model-card>
+    <div class="content-body">
+      <app-model-card
+        *ngFor="let m of viewModels()"
+        [model]="m">
+      </app-model-card>
 
-    <mat-paginator
-      [length]="totalCount()"
-      [pageSize]="filters().limit"
-      showFirstLastButtons
-      (page)="onPageChange($event)">
-    </mat-paginator>
+      <!-- Show message if no models found -->
+      <div class="no-models" *ngIf="!viewModels()?.length">
+        <p>No models found.</p>
+      </div>
+
+      <mat-paginator
+        [length]="totalCount()"
+        [pageSize]="filters().limit"
+        showFirstLastButtons
+        (page)="onPageChange($event)">
+      </mat-paginator>    
+    </div>
   </mat-sidenav-content>
 </mat-sidenav-container>

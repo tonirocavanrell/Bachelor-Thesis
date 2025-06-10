@@ -9,3 +9,24 @@
 button.white-icon mat-icon {
   color: #cacaca;
 }
+
+mat-sidenav.sidebar {
+  flex: 0 0 280px;
+  background: #365b6d;
+  height: 100%;
+  overflow-y: auto;
+}
+
+/* main content scroll */
+mat-sidenav-content.content {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1rem 1.2rem;
+}
+
+mat-sidenav-container.full-height {
+  height: 100%;          /* or 100vh if you prefer */
+  display: flex;
+}
