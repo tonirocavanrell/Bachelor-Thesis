@@ -28,9 +28,14 @@ export interface DatasetFilters {
   offset?:        number;
 }
 
+export interface CategoryFilter {
+  category: string;
+  options: { [value: string]: string };
+}
+
 @Injectable({ providedIn: 'root' })
 export class DatasetsApiService {
-  private readonly BASE = `${environment.apiUrl}/filter/datasets`;
+  private readonly BASE = `${environment.apiUrl}/filter`;
   
   constructor(private http: HttpClient) {}
 
@@ -47,6 +52,11 @@ export class DatasetsApiService {
       }
     });
   
-    return this.http.get<RawDatasetResponse>(this.BASE, { params });
+    return this.http.get<RawDatasetResponse>(`${this.BASE}/datasets`, { params });
   }
+
+  /** GET /filter/tag-filters */
+    getTagFilters(): Observable<CategoryFilter[]> {
+      return this.http.get<CategoryFilter[]>(`${this.BASE}/tag-filters?type=dataset`);
+    }
 }

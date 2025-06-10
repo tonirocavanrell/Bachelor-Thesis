@@ -28,7 +28,7 @@ def init_app():
     @app.on_event("startup")
     async def startup():
         await db.create_all()
-        await start_scheduler()
+        # await start_scheduler()
 
     app.include_router(filter_api.router)
     return app

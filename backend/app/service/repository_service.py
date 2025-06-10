@@ -6,7 +6,7 @@ from typing import List, Optional
 from fastapi import Query
 from sqlalchemy.orm import aliased
 
-from app.models.sql_models import Model, OtherTag, PipelineTag, RepositoryTagLink, SortField, SortOrder, Tag
+from app.models.sql_models import Model, RepositoryTagLink, SortField, SortOrder, Tag
 from app.dao import repository_dao
 
 
@@ -17,8 +17,8 @@ def build_model_query(
     languages: Optional[List[str]] = Query(None),
     libraries: Optional[List[str]] = Query(None),
     tasks: Optional[List[str]] = Query(None),
-    pipeline_tags: Optional[List[PipelineTag]] = Query(None),
-    other_tags: Optional[List[OtherTag]] = Query(None),
+    pipeline_tags: Optional[List[str]] = Query(None),
+    other_tags: Optional[List[str]] = Query(None),
     datasets: Optional[List[str]] = Query(None),
     date_min: Optional[datetime] = Query(None),
     date_max: Optional[datetime] = Query(None),

@@ -27,15 +27,7 @@ import { MatIconModule }         from '@angular/material/icon';
 import { MatButtonModule }       from '@angular/material/button';
 
 import { SortField, SortOrder } from 'app/models/tags';
-import {
-  sortFieldOptions,
-  regionOptions,
-  licenseOptions,
-  languageModelOptions,
-  libraryModelOptions,
-  otherOptions,
-  datasetOptions
-} from 'app/models/selectOptionsModels';
+import { sortFieldOptions } from 'app/models/selectOptionsModels';
 
 import { ModelFilters, ModelsApiService } from 'app/pages/api/models-api.service';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
@@ -78,20 +70,20 @@ export class ModelFilterBarComponent implements OnInit, OnChanges {
     { value: SortOrder.Desc, label: 'Descending' },
   ];
 
-  regionOptions         = regionOptions;
-  licenceOptions        = licenseOptions;
-  libraryOptions        = libraryModelOptions;
-  spokenLanguageOptions = languageModelOptions;
-  otherOptions          = otherOptions;
-  datasetOptions        = datasetOptions;
+  regionOptions:         SelectOption[] = [];
+  licenceOptions:        SelectOption[] = [];
+  libraryOptions:        SelectOption[] = [];
+  spokenLanguageOptions: SelectOption[] = [];
+  otherOptions:          SelectOption[] = [];
+  datasetOptions:        SelectOption[] = [];
 
   // For searchable dropdowns
-  filteredRegionOptions       : SelectOption[] = [];
-  filteredLicenceOptions      : SelectOption[] = [];
-  filteredLibraryOptions      : SelectOption[] = [];
-  filteredSpokenLangOptions   : SelectOption[] = [];
-  filteredOtherOptions        : SelectOption[] = [];
-  filteredDatasetOptions      : SelectOption[] = [];
+  filteredRegionOptions: SelectOption[] = [];
+  filteredLicenceOptions: SelectOption[] = [];
+  filteredLibraryOptions: SelectOption[] = [];
+  filteredSpokenLangOptions: SelectOption[] = [];
+  filteredOtherOptions: SelectOption[] = [];
+  filteredDatasetOptions: SelectOption[] = [];
 
   // Inline‐search inputs
   regionFilter     = '';
@@ -143,13 +135,33 @@ export class ModelFilterBarComponent implements OnInit, OnChanges {
       offset:      [this.initialFilters?.offset      || 0],
     });
 
-    // Seed “filtered” arrays so inline‐search works
-    this.filteredRegionOptions       = [...this.regionOptions];
-    this.filteredLicenceOptions      = [...this.licenceOptions];
-    this.filteredLibraryOptions      = [...this.libraryOptions];
-    this.filteredSpokenLangOptions   = [...this.spokenLanguageOptions];
-    this.filteredOtherOptions        = [...this.otherOptions];
-    this.filteredDatasetOptions      = [...this.datasetOptions];
+    this.modelsApi.getTagFilters().subscribe(categories => {
+      // categories: CategoryFilter[]
+
+      // Turn them into SelectOption[]
+      const map: Record<string, SelectOption[]> = {};
+      for (const cat of categories) {
+        map[cat.category] = Object.entries(cat.options).map(
+          ([value, label]) => ({ value, label })
+        );
+      }
+
+      // pluck out each dropdown by its category-name
+      this.regionOptions         = map['region']         || [];
+      this.licenceOptions        = map['license']       || []; 
+      this.libraryOptions        = map['library']      || []; 
+      this.spokenLanguageOptions = map['language'] || [];
+      this.otherOptions          = map['other']   || [];
+      this.datasetOptions        = map['dataset'] || [];
+
+      // seed the “filtered” lists so inline-search works immediately
+      this.filteredRegionOptions       = [...this.regionOptions];
+      this.filteredLicenceOptions      = [...this.licenceOptions];
+      this.filteredLibraryOptions      = [...this.libraryOptions];
+      this.filteredSpokenLangOptions   = [...this.spokenLanguageOptions];
+      this.filteredOtherOptions        = [...this.otherOptions];
+      this.filteredDatasetOptions      = [...this.datasetOptions];
+    });
 
     this.searchText$
       .pipe(

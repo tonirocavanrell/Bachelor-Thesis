@@ -178,3 +178,23 @@ async def fetch_models_repository():
     stmt = select(Repository).where(Repository.repository_type == RepositoryTypeEnum.model)
     result = await db.session.execute(stmt)
     return result.scalars().all()
+
+
+async def fetch_tag_filters(
+    type: RepositoryTypeEnum
+):
+    stmt = (
+        select(
+            Tag.category_name,
+            Tag.value,
+            Tag.label,
+        )
+        .join(RepositoryTagLink, RepositoryTagLink.tag_id == Tag.id)
+        .join(Repository, Repository.repository_id == RepositoryTagLink.repository_id)
+        .where(Repository.repository_type == type)
+        .distinct()
+    )
+
+    result = await db.session.execute(stmt)
+    rows = result.all()
+    return rows

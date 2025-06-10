@@ -28,19 +28,7 @@ import { MatNativeDateModule }  from '@angular/material/core';
 
 import { SortField, SortOrder } from 'app/models/tags';
 import { sortFieldOptions } from 'app/models/selectOptionsDatasets';
-import {
-  datasetLanguageOptions,
-  libraryOptions,
-  licenceOptions,
-  disciplineOptions,
-  taskCategoryOptions,
-  sizeCategoryOptions,
-  modalityOptions,
-  formatOptions,
-  taskIdsOptions
-} from 'app/models/selectOptionsDatasets';
-
-import { DatasetFilters } from 'app/pages/api/datasets-api.service';
+import { CategoryFilter, DatasetFilters, DatasetsApiService } from 'app/pages/api/datasets-api.service';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 
@@ -81,27 +69,36 @@ export class DatasetFilterBarComponent implements OnInit, OnChanges {
   form!: FormGroup;
 
   // Full lists (from selectOptionsDatasets)
-  licenceOptions      = licenceOptions;
-  libraryOptions      = libraryOptions;
-  languageOptions     = datasetLanguageOptions;
-  disciplineOptions   = disciplineOptions;
-  taskCategoryOptions = taskCategoryOptions;
-  sizeCategoryOptions = sizeCategoryOptions;
-  modalityOptions     = modalityOptions;
-  formatOptions       = formatOptions;
-  taskIdsOptions      = taskIdsOptions;
+  licenceOptions:         SelectOption[] = []
+  libraryOptions:         SelectOption[] = []
+  languageOptions:        SelectOption[] = []
+  disciplineOptions:      SelectOption[] = []
+  taskCategoryOptions:    SelectOption[] = []
+  sizeCategoryOptions:    SelectOption[] = []
+  modalityOptions:        SelectOption[] = []
+  formatOptions:          SelectOption[] = []
+  taskIdsOptions:         SelectOption[] = []
 
   // Filtered lists for inline search
-  filteredLicenceOptions    : SelectOption[] = [];
-  filteredLibraryOptions    : SelectOption[] = [];
-  filteredLanguageOptions   : SelectOption[] = [];
+  filteredLicenceOptions: SelectOption[] = [];
+  filteredLibraryOptions: SelectOption[] = [];
+  filteredLanguageOptions: SelectOption[] = [];
+  filteredtaskCategoryOptions: SelectOption[] = [];
+  filteredsizeCategoryOptions: SelectOption[] = [];
+  filteredmodalityOptions: SelectOption[] = [];
+  filteredformatOptions: SelectOption[] = [];
+  filteredtaskIdsOptions: SelectOption[] = [];
+  filtereddisciplineOptions: SelectOption[] = [];
 
   // Inline‐search models
   licFilter  = '';
   libFilter  = '';
   langFilter = '';
 
-  constructor(private fb: FormBuilder) {}
+  constructor(
+    private fb: FormBuilder,
+    private datasetsApi: DatasetsApiService
+  ) {}
 
   ngOnInit() {
     // Build the form, matching DatasetFilters
@@ -143,10 +140,38 @@ export class DatasetFilterBarComponent implements OnInit, OnChanges {
       offset:          [this.initialFilters?.offset || 0],
     });
 
-    // Seed filtered lists
-    this.filteredLicenceOptions  = [...this.licenceOptions];
-    this.filteredLibraryOptions  = [...this.libraryOptions];
-    this.filteredLanguageOptions = [...this.languageOptions];
+    this.datasetsApi.getTagFilters().subscribe((cats: CategoryFilter[]) => {
+      // 2) index them by category name
+      const map: Record<string, SelectOption[]> = {};
+      for (const cat of cats) {
+        map[cat.category.toLowerCase()] = Object
+          .entries(cat.options)
+          .map(([value, label]) => ({ value, label }));
+      }
+
+      // 3) pluck each array out by the category key
+      this.licenceOptions      = map['license']        || [];
+      this.libraryOptions      = map['library']       || [];
+      this.languageOptions     = map['language']       || [];
+      this.disciplineOptions   = map['other']     || [];
+      this.taskCategoryOptions = map['task_categories'] || [];
+      this.sizeCategoryOptions = map['size_categories'] || [];
+      this.modalityOptions     = map['modality']      || [];
+      this.formatOptions       = map['format']         || [];
+      this.taskIdsOptions      = map['task_ids']     || [];
+
+      // 4) seed your filtered lists so the inline search still works:
+      this.filteredLicenceOptions  = [...this.licenceOptions];
+      this.filteredLibraryOptions  = [...this.libraryOptions];
+      this.filteredLanguageOptions = [...this.languageOptions];
+      this.filteredtaskCategoryOptions  = [...this.taskCategoryOptions];
+      this.filteredsizeCategoryOptions  = [...this.sizeCategoryOptions];
+      this.filteredmodalityOptions  = [...this.modalityOptions];
+      this.filteredformatOptions  = [...this.formatOptions];
+      this.filteredtaskIdsOptions  = [...this.taskIdsOptions];
+      this.filtereddisciplineOptions = [...this.disciplineOptions]
+      // … etc for the rest …
+    });
 
     this.searchText$
       .pipe(
@@ -240,45 +265,6 @@ export class DatasetFilterBarComponent implements OnInit, OnChanges {
     }
   }
 
-  // Inline‐search handlers
-  onLicSelectOpen(opened: boolean) {
-    if (opened) {
-      this.licFilter = '';
-      this.filteredLicenceOptions = [...this.licenceOptions];
-    }
-  }
-  onLibSelectOpen(opened: boolean) {
-    if (opened) {
-      this.libFilter = '';
-      this.filteredLibraryOptions = [...this.libraryOptions];
-    }
-  }
-  onLangSelectOpen(opened: boolean) {
-    if (opened) {
-      this.langFilter = '';
-      this.filteredLanguageOptions = [...this.languageOptions];
-    }
-  }
-
-  filterLicences() {
-    const term = this.licFilter.trim().toLowerCase();
-    this.filteredLicenceOptions = this.licenceOptions.filter(
-      opt => opt.label.toLowerCase().includes(term)
-    );
-  }
-  filterLibraries() {
-    const term = this.libFilter.trim().toLowerCase();
-    this.filteredLibraryOptions = this.libraryOptions.filter(
-      opt => opt.label.toLowerCase().includes(term)
-    );
-  }
-  filterLanguages() {
-    const term = this.langFilter.trim().toLowerCase();
-    this.filteredLanguageOptions = this.languageOptions.filter(
-      opt => opt.label.toLowerCase().includes(term)
-    );
-  }
-
   // Emit the filters payload
   private emitFilters() {
     if (this.form.invalid) return;
@@ -356,14 +342,6 @@ export class DatasetFilterBarComponent implements OnInit, OnChanges {
       limit:           10,
       offset:          0,
     });
-
-    this.licFilter  = '';
-    this.libFilter  = '';
-    this.langFilter = '';
-
-    this.filteredLicenceOptions  = [...this.licenceOptions];
-    this.filteredLibraryOptions  = [...this.libraryOptions];
-    this.filteredLanguageOptions = [...this.languageOptions];
 
     this.filtersChange.emit(this.form.value as DatasetFilters);
   }
