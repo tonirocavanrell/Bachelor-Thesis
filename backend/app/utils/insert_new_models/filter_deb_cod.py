@@ -9,7 +9,7 @@ from threading import Semaphore
 from dotenv import load_dotenv
 from sqlmodel import delete, select
 
-from app.utils.scripts.get_mdls_tasks_readme import get_readme
+from app.utils.insert_new_models.get_mdls_tasks_readme import get_readme
 from app.utils.utils_funcs import get_abstract
 from app.models.mdl_staging_models import HFModelRaw
 from app.db import db

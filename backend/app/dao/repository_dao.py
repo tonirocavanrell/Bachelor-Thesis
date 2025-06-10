@@ -6,7 +6,7 @@ from sqlmodel import SQLModel, asc, desc, func, select
 from sqlalchemy.orm import aliased
 
 from app.config import Settings, get_settings
-from app.models.sql_models import Dataset, Model, Repository, RepositoryTagLink, RepositoryTaskLink, SortField, SortOrder, Tag, Task
+from app.models.sql_models import Dataset, Model, Repository, RepositoryTagLink, RepositoryTaskLink, RepositoryTypeEnum, SortField, SortOrder, Tag, Task
 
 from app.db import db
 
@@ -172,3 +172,9 @@ async def fetch_tasks_links(repo_ids):
     )
     
     return query
+
+
+async def fetch_models_repository():
+    stmt = select(Repository).where(Repository.repository_type == RepositoryTypeEnum.model)
+    result = await db.session.execute(stmt)
+    return result.scalars().all()

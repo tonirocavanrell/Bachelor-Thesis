@@ -23,8 +23,8 @@ export class HeaderComponent {
   searchTerm = '';
 
   navLinks: NavLink[] = [
-    { label: 'Models',       path: '/models' },
-    { label: 'Training Dataset', path: '/datasets' },
+    { label: 'Models',  path: '/models' },
+    { label: 'Dataset', path: '/datasets' },
   ];
 
   constructor(private router: Router) {}
