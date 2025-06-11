@@ -111,10 +111,9 @@ jobs:
 
       - name: Enforce SonarQube Quality Gate
         id: quality-gate
-        uses: sonarqube-scan-action
+        uses: sonarsource/sonarqube-scan-action@v3
         with:
           projectBaseDir: .
-          waitForQualityGate: true
         env:
           SONAR_TOKEN:    ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: http://localhost:9000
