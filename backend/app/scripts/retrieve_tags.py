@@ -32,7 +32,6 @@ def parse_tag(raw_tag: str) -> str:
     """
     if ":" in raw_tag:
         category_name, tag_value = raw_tag.split(":", 1)
-        tag_value = tag_value
     else:
         return raw_tag
     return tag_value

@@ -15,8 +15,7 @@ from app.models.mdl_staging_models import HFModelRaw
 from app.utils.insert_new_models.get_mdls_tasks_readme import get_readme
 
 load_dotenv()
-logging.basicConfig(level=logging.INFO)
-log = logging.getLogger(__name__)
+log = logging.getLogger("uvicorn")
 
 
 def process_model(model_id):

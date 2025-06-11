@@ -9,7 +9,7 @@ from app.config import Settings, get_settings
 from app.db import db
 from app.models.sql_models import Repository, RepositoryTypeEnum
 
-log = logging.getLogger(__name__)
+log = logging.getLogger("uvicorn")
 
 settings: Settings = get_settings()
 

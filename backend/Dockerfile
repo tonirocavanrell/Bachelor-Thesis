@@ -1,18 +1,20 @@
-# Use a Python base image
 FROM python:3.9-slim
 
-# Create and switch to the /app directory
+# create non-root user
+RUN groupadd --gid 1000 appgroup \
+ && useradd --uid 1000 --gid appgroup --shell /bin/sh --create-home appuser
+
 WORKDIR /app
+RUN chown appuser:appgroup /app
 
-# Copy requirement files and install
+# install deps
 COPY requirements.txt /app/
-RUN pip install --upgrade pip && pip install -r requirements.txt
+RUN pip install --upgrade pip \
+ && pip install -r requirements.txt
 
-# Copy your FastAPI code
-COPY . /app
+COPY --chown=appuser:appgroup . /app/
 
-# Expose port 80 (the port FastAPI will run on inside the container)
+USER appuser
+
 EXPOSE 80
-
-# Run FastAPI via Uvicorn
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "80"]
+ENTRYPOINT ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "80"]

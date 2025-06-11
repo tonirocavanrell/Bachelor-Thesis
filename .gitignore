@@ -12,6 +12,7 @@ env/
 # __pycache__ directories
 __pycache__/
 *.py[cod]
+.pytest_cache/
 
 # Ignore miscellaneous files
 PATH.txt
@@ -19,3 +20,7 @@ settings.txt
 
 # Ignore deployment docker compose
 docker-compose.yml
+
+.scannerwork/
+.sonar/
+tools/sonar-scanner-*/jre
