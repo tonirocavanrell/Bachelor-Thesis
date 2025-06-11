@@ -341,9 +341,31 @@ async def get_task_filters() -> List[TaskGroup]:
         TaskGroup(name=activity, chips=sorted(chip_set))
         for activity, chip_set in groups.items()
     ]
+    
+    # Desired order: SDLC
+    desired_order = [
+        "Requirements Engineering",
+        "Software Design",
+        "Software Implementation",
+        "Software Quality Assurance",
+        "Software Maintenance",
+    ]
+    
+    order_map = {name: idx for idx, name in enumerate(desired_order)}
+    
+    order_map = {name: idx for idx, name in enumerate(desired_order)}
+
+    # Sort task_groups by the index in desired_order; those not in the list go after, in alphabetical order (or keep existing order).
+    def sort_key(tg: TaskGroup):
+        # If exact match:
+        if tg.name in order_map:
+            return (0, order_map[tg.name])
+        return (1, tg.name.lower())
+
+    task_groups.sort(key=sort_key)
 
     # 3) Sort by number of chips, descending
-    task_groups.sort(key=lambda tg: len(tg.chips), reverse=True)
+    # task_groups.sort(key=lambda tg: len(tg.chips), reverse=True)
     
     return task_groups
 
