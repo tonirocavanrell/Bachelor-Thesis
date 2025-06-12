@@ -1,0 +1,13 @@
+# Ignore Python cache, virtualenvs, IDE files, secrets, test output, etc.
+__pycache__/
+*.py[cod]
+.env
+.env.local
+*.pem
+.vscode/
+.idea/
+tests/
+frontend/
+tools/
+docker-compose*.yml
+*.log
