@@ -62,6 +62,13 @@ jobs:
     steps:
       - name: SonarQube Scan
         uses: sonarsource/sonarqube-scan-action@master
+        with:
+          # Base directory (optional, defaults to github.workspace)
+          projectBaseDir: .
+          # Any extra -D properties for the scanner:
+          args: >
+            -Dsonar.projectKey=mlasset-selection
+            -Dsonar.sources=backend,frontend
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
