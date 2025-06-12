@@ -1,4 +1,4 @@
-FROM python:3.9-slim
+FROM python:3.9-slim AS base
 
 # create non-root user
 RUN groupadd --gid 1000 appgroup \
@@ -12,7 +12,10 @@ COPY requirements.txt /app/
 RUN pip install --upgrade pip \
  && pip install -r requirements.txt
 
-COPY --chown=appuser:appgroup . /app/
+USER appuser
+
+# Copy only your application code (after .dockerignore has pruned everything else)
+COPY --chown=appuser:appgroup app/ /app/app/
 
 USER appuser
 
