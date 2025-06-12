@@ -1,13 +1,29 @@
-# Ignore Python cache, virtualenvs, IDE files, secrets, test output, etc.
+# Byte-compiled / cache
 __pycache__/
 *.py[cod]
+
+# Virtual environments
+.venv/
+env/
+venv/
+
+# Git metadata
+.git/
+.gitignore
+
+# Sonar / test artifacts
+.scannerwork/
+coverage.xml
+htmlcov/
+
+# Local env files / secrets
 .env
 .env.local
 *.pem
+
+# IDE/editor cruft
 .vscode/
 .idea/
-tests/
-frontend/
-tools/
-docker-compose*.yml
+
+# Misc
 *.log
