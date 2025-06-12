@@ -77,6 +77,17 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Wait for SonarQube to be ready
+        id: health
+        run: |
+          echo "⏱️ Waiting for SonarQube readiness…"
+          # This relies on the service's built-in HEALTHCHECK.
+          # Docker will poll it according to your options.
+
+      - name: Dump SonarQube logs
+        if: steps.health.outcome != 'success'
+        run: docker logs sonarqube
+
       - name: SonarQube Scan
         uses: sonarsource/sonarqube-scan-action@v2
         env:
