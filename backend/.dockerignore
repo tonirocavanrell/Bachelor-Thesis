@@ -1,0 +1,29 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+env/
+venv/
+
+# Git metadata
+.git/
+.gitignore
+
+# Sonar / test artifacts
+.scannerwork/
+coverage.xml
+htmlcov/
+
+# Local env files / secrets
+.env
+.env.local
+*.pem
+
+# IDE/editor cruft
+.vscode/
+.idea/
+
+# Misc
+*.log

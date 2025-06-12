@@ -34,3 +34,6 @@ services:
 
 volumes:
   pgdata:
+  sonardb_data:
+  sonar_data:
+  sonar_extensions:

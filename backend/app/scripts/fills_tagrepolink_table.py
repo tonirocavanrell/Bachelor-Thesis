@@ -22,7 +22,6 @@ def parse_tag(raw_tag: str) -> str:
     if ":" in raw_tag:
         category_name, tag_value = raw_tag.split(":", 1)
         # Trim whitespace, if needed
-        tag_value = tag_value
     else:
         return None, raw_tag
     return category_name, tag_value

@@ -1,6 +1,5 @@
-name: CI - Tests Backend & Frontend
+name: CI – Tests & SonarQube
 
-# Se desencadena en cada push a main
 on:
   push:
     branches:
@@ -56,3 +55,31 @@ jobs:
 
           # Run Tests in mode headless CI
           npm run build -- --configuration=production
+  sonar:
+    name: 🔍 SonarQube Analysis
+    runs-on: ubuntu-latest
+    needs: run-tests
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+
+      - name: SonarQube Scan
+        uses: sonarsource/sonarqube-scan-action@v2
+        env:
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          SONAR_TOKEN:    ${{ secrets.SONAR_TOKEN }}
+
+      - name: Quality Gate
+        id: quality-gate
+        uses: sonarsource/sonarqube-quality-gate-action@v1.2.0
+        with:
+          pollingTimeoutSec: 300
+        env:
+          SONAR_HOST_URL: ${{ secrets.SONAR_HOST_URL }}
+          SONAR_TOKEN:    ${{ secrets.SONAR_TOKEN }}
+
+      - name: Show gate status
+        run: |
+          echo "Quality Gate: ${{ steps.quality-gate.outputs.quality-gate-status }}"
