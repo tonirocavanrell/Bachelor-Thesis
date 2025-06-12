@@ -69,11 +69,18 @@ jobs:
 
       - name: Bring up local SonarQube
         run: |
-          docker compose -f docker-compose-local.yml up -d sonardb sonarqube
+          docker compose -f docker-compose-local.yml up sonardb sonarqube
           # Wait for Sonar to be ready
-          until curl -s http://localhost:9000/api/system/health | grep -q '"health":"GREEN"' ; do
-            echo "Waiting for local SonarQube…"
-            sleep 5
+          retries=0
+          until curl -fs http://localhost:9000/api/system/health \
+                | grep -q '"health":"GREEN"' ; do
+            if [ $retries -ge 12 ]; then
+              echo "⏰ SonarQube never became healthy—bailing out"
+              exit 1
+            fi
+            echo "Waiting for SonarQube… (retry #$retries)"
+            retries=$((retries+1))
+            sleep 30
           done
 
       - name: SonarQube Scan
