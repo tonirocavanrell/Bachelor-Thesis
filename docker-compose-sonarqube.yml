@@ -24,7 +24,7 @@ services:
       - sonar_data:/opt/sonarqube/data
       - sonar_extensions:/opt/sonarqube/extensions
 
-  volumes:
-    sonardb_data:
-    sonar_data:
-    sonar_extensions:
+volumes:
+  sonardb_data:
+  sonar_data:
+  sonar_extensions:
