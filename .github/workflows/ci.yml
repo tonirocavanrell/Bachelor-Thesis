@@ -61,24 +61,18 @@ jobs:
     runs-on: ubuntu-latest
     needs: run-tests
 
+    services:
+      sonarqube:
+        image: sonarqube:lts
+        ports:
+          - 9000:9000
+        options: >-
+          --health-cmd="curl -f http://localhost:9000/api/health/readiness || exit 1"
+          --health-interval=30s
+          --health-timeout=10s
+          --health-retries=20
+
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
-        with:
-          fetch-depth: 0
-
-      - name: Bring up local SonarQube
-        run: |
-          docker compose -f docker-compose-local.yml up -d sonardb sonarqube
-
-          echo "⏱️ Waiting for SonarQube readiness…"
-          until curl -fs http://localhost:9000/api/health/readiness \
-                | grep -iq '"status"\s*:\s*"GREEN"' ; do
-            echo "  still waiting…"
-            sleep 15
-          done
-          echo "✅ SonarQube is ready!"
-
       - name: SonarQube Scan
         uses: sonarsource/sonarqube-scan-action@master
         env:
