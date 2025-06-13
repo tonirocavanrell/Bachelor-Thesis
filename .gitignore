@@ -20,6 +20,7 @@ settings.txt
 
 # Ignore deployment docker compose
 docker-compose.yml
+docker-compose-sonarqube.yml
 
 .scannerwork/
 .sonar/
