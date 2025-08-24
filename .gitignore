@@ -25,3 +25,6 @@ docker-compose-sonarqube.yml
 .scannerwork/
 .sonar/
 tools/sonar-scanner-*/jre
+
+# Ignore node_modules on /host
+host/node_modules

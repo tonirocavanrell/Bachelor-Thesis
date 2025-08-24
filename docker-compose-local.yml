@@ -23,6 +23,35 @@ services:
     ports:
       - "8000:80"
 
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama:/root/.ollama
+    environment:
+      NVIDIA_VISIBLE_DEVICES: "void"
+      OLLAMA_NO_GPU: "1"
+
+  host:
+    build:
+      context: ./host              # ver Dockerfile abajo
+    restart: always
+    environment:
+      # URL interna del backend dentro de la red de Docker
+      API_BASE_URL: http://backend:8000
+      # Ollama interno
+      OLLAMA_BASE_URL: http://ollama:11434
+      # Ruta del script MCP dentro de la imagen del host
+      MCP_COMMAND: python
+      MCP_ARGS: /app/mcp_server/mcp_server.py
+    depends_on:
+      - backend
+      - ollama
+    ports:
+      - "3001:3001"
+
   frontend:
     build:
       context: ./frontend
@@ -34,6 +63,4 @@ services:
 
 volumes:
   pgdata:
-  sonardb_data:
-  sonar_data:
-  sonar_extensions:
+  ollama:
